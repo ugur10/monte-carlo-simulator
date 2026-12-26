@@ -18,8 +18,12 @@ type deal struct {
     name string
     amount int64
     odds float64
+    group string
 }
+type risk struct { Name, Exposure, Share, Loss, Amount string; Size, impact int }
 type result struct {
+    Floor, Ceiling, Gap, Status string
+    Risks []risk
     Revision string
     Error, Odds, Mean, Low, High, Gross, Target, Median, Driver, Swing, Count string
     Bars []bar
@@ -57,7 +61,9 @@ func forecast(f url.Values) result {
         if !ok || e!=nil || math.IsNaN(p) || p<0 || p>100 || strings.TrimSpace(name)=="" {
             return invalid(fmt.Sprintf("Row %d needs a deal name, a positive whole-dollar amount up to $100 billion and a win chance from 0 to 100%%.",i+1))
         }
-        ds=append(ds,deal{name,a,p/100})
+        group:=""
+        if i<len(f["group"]){ group=strings.TrimSpace(f["group"][i]) }
+        ds=append(ds,deal{name,a,p/100,group})
     }
     if len(ds)==0 {return invalid("No deals in this forecast. Add a deal, include a row or clear the date filter.")}
     return simulate(ds,target)
@@ -83,20 +89,50 @@ func simulate(ds []deal,target int64) result {
         for j:=0;j<i;j++ {if ds[j].name==d.name {serial++}}
         streams[i]=rand.New(rand.NewPCG(seed,serial))
     }
+    // A shared uniform draw represents a common approval threshold.
+    // Marginal win probabilities stay unchanged even when risks are linked.
+    members:=make([]int,len(ds))
+    byName:=map[string]int{}
+    var risks []risk
+    var amounts,won []int64
+    var lost []int
+    var floor,ceiling int64
+    for i,d:=range ds {
+        if d.odds==1 {floor+=d.amount}
+        if d.odds>0 {ceiling+=d.amount}
+        key:=strings.ToLower(d.group)
+        idx,found:=byName[key]
+        if !found||key=="" {
+            idx=len(risks)
+            title:=d.name
+            if key!="" {byName[key]=idx;title=d.group}
+            risks=append(risks,risk{Name:title})
+            amounts=append(amounts,0);won=append(won,0);lost=append(lost,0)
+        }
+        members[i]=idx
+        risks[idx].Size++
+        amounts[idx]+=d.amount
+    }
+    draws:=make([]float64,len(risks))
     hits:=0
     var counts,above [bins]int
     peak:=1
     for k:=range totals {
         var sum int64
+        clear(won)
+        for i:=len(ds)-1;i>=0;i-- {draws[members[i]]=streams[i].Float64()}
         for i,d:=range ds {
-            wins[i]=streams[i].Float64()<d.odds
-            if wins[i] {sum+=d.amount}
+            wins[i]=draws[members[i]]<d.odds
+            if wins[i] {sum+=d.amount;won[members[i]]+=d.amount}
         }
         totals[k]=sum
         b:=min(bins-1,int(sum*bins/gross))
         counts[b]++
         peak=max(peak,counts[b])
-        if sum>=target {hits++;above[b]++}
+        if sum>=target {
+            hits++;above[b]++
+            for j,w:=range won {if sum-w<target {lost[j]++}}
+        }
         for i,d:=range ds {
             without:=sum
             if wins[i] {without-=d.amount}
@@ -105,6 +141,22 @@ func simulate(ds []deal,target int64) result {
     }
     sort.Slice(totals,func(i,j int)bool{return totals[i]<totals[j]})
     out:=result{Odds:pct(hits),Mean:money(int64(math.Round(mean))),Low:money(totals[trials/10]),High:money(totals[trials*9/10]),Median:money(totals[trials/2]),Gross:money(gross),Target:money(target),Count:strconv.Itoa(len(ds))}
+    out.Floor,out.Ceiling=money(floor),money(ceiling)
+    diff:=int64(math.Round(mean))-target
+    out.Gap=money(diff)+" above target"
+    if diff<0 {out.Gap=money(-diff)+" below target"} else if diff==0 {out.Gap="On target"}
+    if target>ceiling {out.Status="Even winning every possible deal leaves "+money(target-ceiling)+" uncovered."} else if floor>=target {out.Status="Deals marked 100% already cover the target."}
+    for j:=range risks {
+        risks[j].impact=lost[j]
+        risks[j].Amount=money(amounts[j])
+        risks[j].Share=fmt.Sprintf("%.1f%%",100*float64(amounts[j])/float64(gross))
+        risks[j].Loss=pct(hits-lost[j])
+        risks[j].Exposure=strings.TrimSuffix(pct(lost[j]),"%")
+    }
+    sort.SliceStable(risks,func(i,j int)bool{
+        return risks[i].impact>risks[j].impact
+    })
+    out.Risks=risks
     best:=0
     for i,x:=range pivot {
         if x>best {best=x;out.Driver=ds[i].name;out.Swing=strings.TrimSuffix(pct(x),"%")}

@@ -30,6 +30,7 @@ func routes() http.Handler {
         w.Header().Set("Cache-Control","no-store")
         if err:=page().Render(r.Context(),w);err!=nil {log.Print(err)}
     })
+    r.Post("/import", importDeals)
     r.Post("/forecast",func(w http.ResponseWriter,r *http.Request){
         r.Body=http.MaxBytesReader(w,r.Body,512<<10)
         if r.ParseForm()!=nil {http.Error(w,"Invalid form",400);return}
