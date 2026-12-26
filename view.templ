@@ -11,8 +11,8 @@ templ answer(o result) {
                 <p>of simulated outcomes reach { o.Target } or more.</p>
                 <dl>
                     <div><dt>Expected revenue</dt><dd id="mean">{ o.Mean }</dd></div>
-                    <div><dt>Median</dt><dd>{ o.Median }</dd></div>
-                    <div><dt>Deals included</dt><dd>{ o.Count }</dd></div>
+                    <div><dt>Median</dt><dd id="median">{ o.Median }</dd></div>
+                    <div><dt>Active deals</dt><dd>{ o.Count }</dd></div>
                 </dl>
             </div>
             <div class="distribution">
@@ -27,11 +27,35 @@ templ answer(o result) {
                     }
                 </div>
                 <div class="axis"><span>$0</span><span>{ o.Gross }</span></div>
-                <p>10th to 90th percentile <strong>{ o.Low } to { o.High }</strong></p>
+                <p>Middle 80% <strong id="range">{ o.Low } to { o.High }</strong></p>
             </div>
-            if o.Driver!="" {
-                <div class="insight"><strong>{ o.Driver }</strong> has the most leverage. Winning it instead of losing it changes your odds by <strong>{ o.Swing } percentage points</strong>.</div>
+            <div class="bounds">
+                <div>Worst case<strong id="floor">{ o.Floor }</strong></div>
+                <div>Expected<strong>{ o.Mean }</strong><small>{ o.Gap }</small></div>
+                <div>Best case<strong id="ceiling">{ o.Ceiling }</strong></div>
+            </div>
+            if o.Status!="" {
+                <div class="insight">{ o.Status }</div>
+            } else if o.Driver!="" {
+                <div class="insight"><strong>{ o.Driver }</strong> is the most pivotal deal. Switching it alone from lost to won shifts target odds by <strong>{ o.Swing } percentage points</strong>.</div>
             }
+            <details class="risks">
+                <summary>Concentration &amp; shared risks</summary>
+                <p>What if this deal or entire group falls through? Ranked by the drop in target probability.</p>
+                <div class="riskline"><strong>Deal or group</strong><strong>Pipeline share</strong><strong>Odds without</strong><strong>Drop (pp)</strong></div>
+                for _,r:=range o.Risks {
+                    <div class="riskline">
+                        <span>{ r.Name }
+                            if r.Size>1 { 
+                                <small>Linked deals</small>
+                            }
+                        </span>
+                        <span>{ r.Share }<small>{ r.Amount }</small></span>
+                        <span>{ r.Loss }</span><span>{ r.Exposure }</span>
+                    </div>
+                }
+                <p>Assign the same risk group in deal details to link outcomes. A drop is measured in percentage points.</p>
+            </details>
         }
     </section>
 }
@@ -42,21 +66,22 @@ templ page() {
         <head>
             <meta charset="utf-8"/>
             <meta name="viewport" content="width=device-width, initial-scale=1"/>
-            <title>Pipeline forecast</title>
+            <title>Sales Forecasting Studio</title>
             <link rel="stylesheet" href="/style.css"/>
             <script type="module" src="/datastar.js"></script>
             <script type="module" src="/app.js"></script>
         </head>
         <body>
             <header><nav>
-                <strong class="brand"><i></i>Pipeline</strong>
-                <button id="save">Save scenario</button>
+                <strong class="brand"><i></i>Forecast<span class="wide"> Studio</span></strong>
+                <button id="save">Save<span class="wide"> scenario</span></button>
                 <button id="scenarios">Scenarios</button>
+                <button id="report" class="primary" disabled>PDF<span class="wide"> report</span></button>
             </nav></header>
             <main>
                 <form id="pipeline" autocomplete="off">
                     <div class="intro">
-                        <div><h1>Sales forecast</h1><span id="state">Example pipeline</span></div>
+                        <div><h1>Sales forecast</h1><div id="stamp"></div><span id="state">Example pipeline</span></div>
                         <label>Revenue target ($)<input name="target" inputmode="numeric" maxlength="12"/></label>
                         <label>Close by<input name="until" type="date"/></label>
                     </div>
@@ -67,6 +92,7 @@ templ page() {
                     <div id="compare" hidden></div>
                     <div class="toolbar">
                         <h2>Deals</h2>
+                        <button type="button" id="import">Import</button>
                         <button type="button" id="undo" disabled>Undo</button>
                         <button type="button" id="more">Manage</button>
                         <button type="button" id="add" class="primary">+ Add deal</button>
@@ -75,16 +101,18 @@ templ page() {
                     <div id="rows"></div>
                 </form>
                 <details><summary>How the forecast works</summary>
-                    <p>Each deal independently wins or loses in 20,000 repeatable simulations. The chance shown counts runs that meet or beat your target. Expected revenue is the sum of each amount times its win probability.</p>
+                    <p>Ungrouped deals win or lose independently in 20,000 repeatable simulations. The chance shown counts runs that meet or beat your target. Expected revenue is the sum of each amount times its win probability.</p>
                     <p>Bars group outcomes by revenue. Height shows frequency. Focus a bar for its range and share. The most influential uncertain deal is the one most often needed to cross your target.</p>
-                    <p>Use whole US dollars. A close date filter excludes undated and later deals. Win chances are your estimates. Shared risks between deals are not modeled.</p>
+                    <p>Use whole US dollars. A close date filter excludes undated and later deals. Win chances are your estimates. Deals with the same risk group share a random draw. Equal probabilities move together. If probabilities differ, the lower-probability deal can only win when the higher one wins. Worst case counts only certain wins. Best case includes every deal above 0%.</p>
                 </details>
+                <div id="reportnote">20,000 simulations · USD · Worst and best cases reflect entered probabilities. Shared risk groups use one common draw. Results depend on the supplied win estimates.</div>
                 <footer>Drafts and scenarios stay in this browser. Forecast inputs are sent to this server for calculation.</footer>
             </main>
             <template id="deal">
                 <div class="row deal">
                     <input type="checkbox" aria-label="Include deal"/>
                     <input type="hidden" name="include"/>
+                    <input type="hidden" name="group"/>
                     <input aria-label="Deal name" name="name" maxlength="160" placeholder="Deal name"/>
                     <input aria-label="Deal value" inputmode="numeric" name="amount" maxlength="12" placeholder="Value"/>
                     <input aria-label="Win probability" inputmode="decimal" name="odds" maxlength="6"/>

@@ -16,7 +16,7 @@ jobs:
           cache: false
       - run: make build
       - run: go vet ./...
-      - name: Check live updates, layout and form fallback in Chrome
+      - name: Check forecasts, imports, accuracy and PDF layout in Chrome
         run: |
           python3 -m venv "$RUNNER_TEMP/check"
           source "$RUNNER_TEMP/check/bin/activate"
@@ -34,6 +34,11 @@ jobs:
                   expect(page.locator("#chance")).to_be_visible()
                   expect(page.locator(".bar")).to_have_count(28)
                   assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                  if width==1280:
+                      page.screenshot(path="forecast.png",full_page=True)
+                      pdf=page.pdf(format="A4",print_background=True)
+                      assert pdf.startswith(b"%PDF") and len(pdf)>10000
+                      open("sales-report.pdf","wb").write(pdf)
                   page.locator('[name=target]').fill("999999")
                   expect(page.locator("#chance")).to_have_text("0.0%")
                   page.locator("#save").click()
@@ -54,6 +59,27 @@ jobs:
                   expect(page.locator(".empty")).to_be_visible()
                   page.locator("#undo").click()
                   expect(page.locator("#chance")).to_have_text("100.0%")
+                  page.locator("#import").click()
+                  page.locator("input[type=file]").set_input_files({"name":"hubspot.csv","mimeType":"text/csv","buffer":b"Deal Name,Amount,Deal Probability,Risk Group\\nDelta,600000,0.5,Board\\nEcho,600000,0.5,Board\\n".replace(b"\\n",b"\n")})
+                  page.get_by_text("Replace pipeline",exact=True).click()
+                  expect(page.locator("#mean")).to_have_text("$600,000")
+                  expect(page.locator("#report")).to_be_enabled()
+                  page.locator(".risks summary").click()
+                  expect(page.locator(".risks")).to_contain_text("Linked deals")
+                  assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                  page.locator("#scenarios").click()
+                  page.get_by_text("Actuals",exact=True).click()
+                  page.locator("#body input").fill("90000")
+                  page.get_by_text("Save actual",exact=True).click()
+                  expect(page.locator("#body")).to_contain_text("Mean absolute error")
+                  page.locator("#dismiss").click()
                   page.close()
               browser.close()
           PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-preview
+          path: |
+            forecast.png
+            sales-report.pdf

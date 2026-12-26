@@ -90,3 +90,58 @@ nav{gap:6px;height:64px}.brand{font-size:17px;gap:6px}nav button,.toolbar button
 }
 @media(max-width:380px){i{display:none}.brand{font-size:15px}nav button{padding:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Forecast review */
+:root{--blue:#304cc6;--ink:#172940;--dim:#52637a;--pale:#bdcce1}
+.brand{gap:0}.brand i{margin-right:20px}.brand .wide{font-weight:400;margin-left:4px}
+.bounds{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule);padding:18px 0}
+.bounds div{padding:0 32px;min-width:0;color:var(--dim);font-size:14px;overflow-wrap:anywhere}
+.bounds div+div{border-left:1px solid var(--rule)}
+.bounds strong{display:block;font-size:clamp(17px,2vw,24px);color:var(--ink);letter-spacing:-.6px;margin-top:4px}
+.bounds div:nth-child(2) strong{color:var(--blue)}
+.bounds small,.riskline small{display:block;font-size:13px;color:var(--dim)}
+.insight{border-radius:0;background:#eef3ff}
+.risks{grid-column:1/-1;padding:0 32px;margin:0}
+.risks summary{padding:17px 0;color:var(--ink)}
+.riskline{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;padding:12px 0;gap:12px;border-top:1px solid var(--rule);font-size:15px;overflow-wrap:anywhere}
+.riskline>*:not(:first-child){text-align:right}
+.riskline span:first-child{color:var(--ink);font-weight:600}
+.linked .edit{color:var(--blue);background:#ebefff}
+#body>*{min-width:0;max-width:100%}
+#body p{font-size:14px;color:var(--dim)}
+.preview{margin:12px 0;padding:12px;background:#eff3fb;border-radius:8px;max-height:26vh;overflow:auto}
+.preview p+p{margin-top:7px}
+#compare p{font-weight:600}
+#compare table{width:100%;table-layout:fixed;border-collapse:collapse;margin:10px 0}
+#compare td{padding:7px 0;border-top:1px solid #d3dbef}
+#compare td+td{text-align:right}
+#compare tr:first-child{font-weight:bold}
+#reportnote,#stamp{display:none}
+@media(max-width:740px){
+.wide{display:none}.brand i{margin-right:14px}.bounds div{padding:0 9px;font-size:12px}
+.bounds small,.riskline small{font-size:11px}.bounds strong{font-size:15px}
+.risks,#compare{padding:0 14px}.riskline{font-size:12px;gap:6px;grid-template-columns:1.4fr 1fr 1fr .85fr}
+.toolbar{flex-wrap:wrap}.toolbar h2{flex:1}.toolbar button{font-size:12px;padding:8px 6px}
+#compare{padding:12px;font-size:13px}
+}
+@media print{
+@page{size:A4;margin:14mm}
+*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body{background:white;font-size:11pt}
+main{width:100%}
+header,.intro label,#state,button,#notice,.toolbar,.headings,#rows,main>details,footer,dialog{display:none!important}
+#stamp,#reportnote{display:block;color:#41536a;font-size:10pt;margin-top:8px}
+.intro{margin:0 0 16px}
+h1{font-size:28pt}
+#answer{display:block;box-shadow:none;border:none}
+.summary,.distribution{display:inline-block;vertical-align:top;padding:12px;width:38%;border:0}
+.distribution{width:60%}
+#chance{font-size:38pt}
+.summary p,.distribution p,.line span,dt,dd,.legend{font-size:10pt}
+.bars{height:120px}
+.bounds div{padding:0 14px}.bounds strong{font-size:15pt}
+.risks{padding:0 12px}.risks p{font-size:10pt}
+.riskline{font-size:10pt;padding:7px 0;break-inside:avoid}
+#compare,.bounds,.insight,.risks summary{break-inside:avoid}
+#compare{font-size:10pt}
+}
