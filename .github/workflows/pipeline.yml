@@ -13,14 +13,14 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.25.x'
-          cache: false
+          cache: true
       - run: make build
       - run: go vet ./...
       - name: Check forecasts, imports, accuracy and PDF layout in Chrome
         run: |
           python3 -m venv "$RUNNER_TEMP/check"
           source "$RUNNER_TEMP/check/bin/activate"
-          pip install -q playwright==1.55.0
+          pip install -q playwright==1.55.0 pymupdf==1.26.4
           ./pipeline &
           curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8080/ | grep 'Sales forecast'
           python - <<'PY'
@@ -34,6 +34,8 @@ jobs:
                   expect(page.locator("#chance")).to_be_visible()
                   expect(page.locator(".bar")).to_have_count(28)
                   assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                  if width==390:
+                      page.screenshot(path="mobile.png",full_page=True)
                   if width==1280:
                       page.screenshot(path="forecast.png",full_page=True)
                       pdf=page.pdf(format="A4",print_background=True)
@@ -82,11 +84,17 @@ jobs:
           name: studio-preview
           path: |
             forecast.png
+            mobile.png
             sales-report.pdf
 
-      - name: Prepare demo assets and formatted source for portfolio review
+      - name: Review generated demo
         run: |
-          gofmt -w main.go model.go import.go model_test.go
-          for file in forecast.png sales-report.pdf go.mod go.sum main.go model.go import.go model_test.go; do
+          "$RUNNER_TEMP/check/bin/python" - <<'PY'
+          import pymupdf
+          doc=pymupdf.open('sales-report.pdf')
+          print("Report pages",len(doc))
+          doc[0].get_pixmap().save('proof.png')
+          PY
+          for file in forecast.png mobile.png sales-report.pdf proof.png; do
             base64 -w 2048 "$file" | sed "s/^/DEMOFILE $file /"
           done

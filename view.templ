@@ -10,7 +10,7 @@ templ answer(o result) {
                 <strong id="chance">{ o.Odds }</strong>
                 <p>of simulated outcomes reach { o.Target } or more.</p>
                 <dl>
-                    <div><dt>Expected revenue</dt><dd id="mean">{ o.Mean }</dd></div>
+                    <div><dt>Pipeline value</dt><dd>{ o.Gross }</dd></div>
                     <div><dt>Median</dt><dd id="median">{ o.Median }</dd></div>
                     <div><dt>Active deals</dt><dd>{ o.Count }</dd></div>
                 </dl>
@@ -31,7 +31,7 @@ templ answer(o result) {
             </div>
             <div class="bounds">
                 <div>Worst case<strong id="floor">{ o.Floor }</strong></div>
-                <div>Expected<strong>{ o.Mean }</strong><small>{ o.Gap }</small></div>
+                <div>Expected<strong id="mean">{ o.Mean }</strong><small>{ o.Gap }</small></div>
                 <div>Best case<strong id="ceiling">{ o.Ceiling }</strong></div>
             </div>
             if o.Status!="" {

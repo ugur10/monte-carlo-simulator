@@ -145,3 +145,6 @@ h1{font-size:28pt}
 #compare,.bounds,.insight,.risks summary{break-inside:avoid}
 #compare{font-size:10pt}
 }
+
+nav button .wide{margin-left:.3em}
+@media print{.risks p{margin:4px 0}.risks summary{padding:10px 0}.riskline{padding:5px 0}.riskline small{display:inline;margin-left:4px;font-size:8pt}.distribution .line h2{font-size:13pt}}
