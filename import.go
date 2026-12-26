@@ -38,11 +38,20 @@ var nonLetter=regexp.MustCompile("[^a-z]")
 var usd=regexp.MustCompile("^[$]?([0-9]+|[0-9]{1,3}(,[0-9]{3})+)([.]0+)?$")
 func parseSheet(raw []byte,xlsx bool)([]map[string]string,error){
     var next func()([]string,error)
+    formattedPercent:=func(row,col int)bool{return false}
     epoch:=false
     if xlsx {
         book,err:=excelize.OpenReader(bytes.NewReader(raw),excelize.Options{UnzipSizeLimit:32<<20,UnzipXMLSizeLimit:4<<20})
         if err!=nil{return nil,fmt.Errorf("Cannot read workbook. Use an unencrypted .xlsx file.")}
         defer book.Close()
+        formattedPercent=func(row,col int)bool{
+            cell,e:=excelize.CoordinatesToCellName(col,row)
+            if e!=nil{return false}
+            id,e:=book.GetCellStyle(book.GetSheetName(0),cell)
+            if e!=nil{return false}
+            style,e:=book.GetStyle(id)
+            return e==nil && style!=nil && (style.NumFmt==9||style.NumFmt==10||(style.CustomNumFmt!=nil&&strings.Contains(*style.CustomNumFmt,"%")))
+        }
         if props,e:=book.GetWorkbookProps();e==nil&&props.Date1904!=nil {epoch=*props.Date1904}
         it,err:=book.Rows(book.GetSheetName(0))
         if err!=nil{return nil,fmt.Errorf("Cannot read the first worksheet.")}
@@ -85,7 +94,7 @@ func parseSheet(raw []byte,xlsx bool)([]map[string]string,error){
         s:=d["odds"]
         p,e:=strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(s,"%")),64)
         key:=nonLetter.ReplaceAllString(strings.ToLower(head[cols["odds"]]),"")
-        if !strings.HasSuffix(s,"%")&&((p>0&&p<1&&key!="odds")||((key=="hsdealstageprobability"||key=="dealprobability")&&p==1)){p*=100}
+        if !strings.HasSuffix(s,"%")&&(formattedPercent(line,cols["odds"]+1)||(p>0&&p<1&&key!="odds")||((key=="hsdealstageprobability"||key=="dealprobability")&&p==1)){p*=100}
         if e!=nil||math.IsNaN(p)||p<0||p>100{return nil,fmt.Errorf("Row %d needs a probability from 0 to 100%%.",line)}
         d["odds"]=strconv.FormatFloat(math.Round(p*10000)/10000,'f',-1,64)
         if s:=d["close"];s!=""{

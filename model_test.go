@@ -44,8 +44,13 @@ func TestImports(t *testing.T){
     book:=excelize.NewFile()
     defer book.Close()
     for k,v:=range map[string]any{"A1":"Deal Name","B1":"Amount","C1":"Deal Probability","A2":"Excel","B2":6000,"C2":0.8}{if e:=book.SetCellValue("Sheet1",k,v);e!=nil{t.Fatal(e)}}
+    style,err:=book.NewStyle(&excelize.Style{NumFmt:10})
+    if err!=nil{t.Fatal(err)}
+    for k,v:=range map[string]any{"A3":"Certain","B3":500,"C3":1}{book.SetCellValue("Sheet1",k,v)}
+    if err:=book.SetCellStyle("Sheet1","C3","C3",style);err!=nil{t.Fatal(err)}
+    book.SetCellValue("Sheet1","C1","Probability")
     buf,e:=book.WriteToBuffer()
     if e!=nil{t.Fatal(e)}
     x,e:=parseSheet(buf.Bytes(),true)
-    if e!=nil||x[0]["odds"]!="80"{t.Fatal(x,e)}
+    if e!=nil||x[0]["odds"]!="80"||x[1]["odds"]!="100"{t.Fatal(x,e)}
 }
