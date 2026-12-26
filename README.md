@@ -43,8 +43,8 @@ The smallest and largest possible outcomes are shown separately. A best case is 
 Install [Go 1.24+](https://go.dev/dl/), GNU Make 4+ and curl. On macOS, use `gmake` if the system Make is older than version 4.
 
 ```sh
-git clone https://github.com/ugur10/monte-carlo-simulator.git
-cd monte-carlo-simulator
+git clone https://github.com/ugur10/monte-carlo-simulator.git sales-forecasting-studio
+cd sales-forecasting-studio
 make run
 ```
 
@@ -109,6 +109,7 @@ GitHub Actions also exercises Chrome at 360, 390 and 1280 px, checks scenario pe
 
 The server binds to loopback by default and has no user authentication. Keep it private. Files and forecast inputs go to the app server for processing. The app does not retain the uploaded file. Drafts, scenarios and actuals live in this browser’s local storage and disappear if you clear site data.
 
----
+## Related projects
 
-The [archived Svelte implementation](https://github.com/ugur10/monte-carlo-simulator/tree/archive/svelte) preserves the earlier configurable JSON API.
+- [Pricing Strategy Studio](https://github.com/ugur10/pricing-strategy-sandbox) shows how much conversion can change after a price increase while preserving new subscription revenue.
+- The [archived Svelte implementation](https://github.com/ugur10/monte-carlo-simulator/tree/archive/svelte) preserves the earlier configurable JSON API.
