@@ -19,7 +19,7 @@ function example() {
 let revision=0
 let sample, last, timer, failure, baseline
 const history = [], saved = read('saved',[])
-const fields = ['name','amount','odds','close','include']
+const fields = ['name','amount','odds','close','include','group']
 function collect() {
   return {sample,target:form.elements.target.value,until:form.elements.until.value,
     deals:Array.from(rows.children,row=>({...row.meta,...Object.fromEntries(fields.map(k=>[k,row.querySelector('[name='+k+']').value]))}))}
@@ -28,6 +28,8 @@ function append(d) {
   const row = $('#deal').content.firstElementChild.cloneNode(true)
   row.meta = {stage:d.stage||'',owner:d.owner||'',notes:d.notes||''}
   for(const k of fields) row.querySelector('[name='+k+']').value=d[k]??''
+  row.querySelector('.edit').title=d.group?'Shared risk: '+d.group:'Deal details'
+  row.classList.toggle('linked',Boolean(d.group))
   row.querySelector('[type=checkbox]').checked=d.include!=='no'
   rows.append(row)
   return row
@@ -41,6 +43,9 @@ function render(data) {
   refresh(false)
 }
 function refresh(record=true) {
+  form.elements.revision.value=String(++revision)
+  $('#report').disabled=true
+  $('#compare').hidden=true
   if(record && last) {
     history.push(last)
     if(history.length>50) history.shift()
@@ -58,7 +63,6 @@ function refresh(record=true) {
   $('#notice').textContent='Updating…'
   $('#answer').setAttribute('aria-busy','true')
   timer=setTimeout(()=>{
-    form.elements.revision.value=String(++revision)
     $('#run').click()
     failure=setTimeout(()=>{
       $('#notice').textContent='Forecast unavailable. Previous results may be out of date. '
@@ -67,15 +71,13 @@ function refresh(record=true) {
   },180)
 }
 function ready() {
+  if($('#answer').dataset.revision!==String(revision))return
+  $('#report').disabled=!$('#chance')
   document.querySelectorAll('[data-height]').forEach(el=>el.style.height=el.dataset.height+'%')
   clearTimeout(failure)
   $('#answer').removeAttribute('aria-busy')
   $('#notice').textContent=''
-  $('#compare').hidden=!baseline
-  if(baseline){
-    $('#compare').textContent='Saved forecast · '+baseline.title+' · '+baseline.summary+' '
-    button('Stop comparing',()=>{baseline=null;ready()},$('#compare'))
-  }
+  compare()
 }
 new MutationObserver(changes=>{
   if(changes.some(c=>(c.attributeName==='data-revision'||(c.type!=='attributes'&&c.target.closest?.('#answer')))||Array.from(c.addedNodes).some(n=>n.id==='answer'))) ready()
@@ -116,9 +118,11 @@ rows.onclick=e=>{
   if(e.target.matches('.remove')){row.remove();refresh()}
   if(e.target.matches('.edit')){
     openPanel(row.querySelector('[name=name]').value||'Deal details')
+    const group=field('Shared risk group',row.querySelector('[name=group]').value)
+    note('Use the same label for deals that depend on one approval. Leave blank for independent deals.')
     const owner=field('Owner',row.meta.owner),stage=field('Stage',row.meta.stage),notes=field('Notes',row.meta.notes,true)
-    button('Save details',()=>{row.meta={owner:owner.value,stage:stage.value,notes:notes.value};refresh();panel.close()}).className='primary'
-    owner.focus()
+    button('Save details',()=>{row.querySelector('[name=group]').value=group.value.trim();row.classList.toggle('linked',!!group.value.trim());row.querySelector('.edit').title=group.value.trim()||'Deal details';row.meta={owner:owner.value,stage:stage.value,notes:notes.value};refresh();panel.close()}).className='primary'
+    group.focus()
   }
 }
 function replace(data){
@@ -129,7 +133,7 @@ $('#more').onclick=()=>{
   button('Start empty',()=>replace({target:last.target,until:'',sample:false,deals:[]}))
   button('Load example',()=>replace(example()))
   button('Export deals as CSV',()=>{
-    const cols=['name','amount','odds','close','include','owner','stage','notes']
+    const cols=['name','amount','odds','close','include','group','owner','stage','notes']
     function quote(v){
       let s=String(v??'')
       if(/^\s*[=+@-]/.test(s))s="'"+s
@@ -148,7 +152,7 @@ $('#save').onclick=()=>{
   const summary=$('#chance').textContent+' at $'+Number(last.target).toLocaleString('en-US')+' · '+$('#mean').textContent+' expected'
   button('Save in browser',()=>{
     if(!title.value.trim()){title.focus();return}
-    saved.unshift({title:title.value.trim(),data:last,summary})
+    saved.unshift({title:title.value.trim(),data:last,summary,metrics:metrics(),when:new Date().toISOString().slice(0,10)})
     if(!write('saved',saved)){saved.shift();alert('Unable to save. Check browser storage.');return}
     scenarios()
   }).className='primary'
@@ -156,11 +160,21 @@ $('#save').onclick=()=>{
 }
 function scenarios(){
   openPanel('Saved scenarios')
+  const tracked=saved.filter(s=>s.actual!=null&&s.metrics)
+  if(tracked.length)note('Mean absolute error '+usd(tracked.reduce((sum,s)=>sum+Math.abs(s.actual-amount(s.metrics.Expected)),0)/tracked.length)+' across '+tracked.length+' recorded forecasts.')
   if(!saved.length)body.textContent='Save your current forecast to compare it with future changes.'
   saved.forEach((s,i)=>{
     const item=document.createElement('article')
     const h=document.createElement('strong'),p=document.createElement('p')
     h.textContent=s.title;p.textContent=s.summary;item.append(h,p);body.append(item)
+    if(s.metrics){
+      note((s.when||'')+' · '+(s.data.until?'Through '+s.data.until:'All dates'),item)
+      if(s.actual!=null){
+        const diff=s.actual-amount(s.metrics.Expected)
+        note('Actual '+usd(s.actual)+' · '+usd(Math.abs(diff))+(diff<0?' below':diff>0?' above':' from')+' forecast',item)
+      }
+      button('Actuals',()=>actuals(s),item)
+    }
     button('Load',()=>replace(s.data),item)
     button('Compare',()=>{baseline=s;panel.close();ready()},item)
     button('Delete',()=>{
@@ -173,4 +187,85 @@ function scenarios(){
   })
 }
 $('#scenarios').onclick=scenarios
+
+
+function note(text,parent=body){
+  const p=document.createElement('p')
+  p.textContent=text;parent.append(p);return p
+}
+function usd(v){return '$'+Math.round(v).toLocaleString('en-US')}
+function amount(s){return Number(s.replace(/[^0-9.]/g,''))}
+function metrics(){
+  return {Target:usd(Number(last.target)),'Close by':last.until||'All dates',Probability:$('#chance').textContent,Expected:$('#mean').textContent,Median:$('#median').textContent,'Middle 80%':$('#range').textContent,Worst:$('#floor').textContent,Best:$('#ceiling').textContent}
+}
+function compare(){
+  const box=$('#compare')
+  box.hidden=!baseline||!$('#chance')
+  if(box.hidden)return
+  box.replaceChildren()
+  if(baseline.metrics){
+    const m=metrics()
+    const diff=amount(m.Expected)-amount(baseline.metrics.Expected)
+    note((diff>0?'+':diff<0?'−':'')+usd(Math.abs(diff))+' expected revenue vs '+baseline.title,box)
+    const table=document.createElement('table')
+    box.append(table)
+    for(const [key,a,b] of [['Metric',baseline.title,'Current'],...Object.keys(m).map(k=>[k,baseline.metrics[k],m[k]])]){
+      const tr=table.insertRow()
+      for(const value of [key,a,b])tr.insertCell().textContent=value
+    }
+  }else note(baseline.title+' · '+baseline.summary,box)
+  button('Stop comparing',()=>{baseline=null;compare()},box)
+}
+function actuals(s){
+  openPanel('Record actual revenue')
+  note(s.title+' · Expected '+s.metrics.Expected)
+  const a=field('Closed revenue in USD',String(s.actual??''))
+  a.inputMode='numeric'
+  const error=note('')
+  button('Save actual',()=>{
+    if(!/^[0-9]{1,14}$/.test(a.value)){error.textContent='Enter a non-negative whole dollar amount.';return}
+    const old=s.actual;s.actual=Number(a.value)
+    if(!write('saved',saved)){s.actual=old;error.textContent='Storage unavailable.';return}
+    scenarios()
+  }).className='primary'
+}
+$('#import').onclick=()=>{
+  openPanel('Import deals')
+  note('Choose a CSV or the first sheet of an Excel .xlsx file. HubSpot and Salesforce exports need deal or opportunity name, amount in whole USD and probability.')
+  note('Use 65 or 65% for 65 percent. Decimal probabilities below 1 are fractions except in the odds column. Use YYYY-MM-DD or US dates. Review the preview before importing.')
+  const file=document.createElement('input')
+  file.type='file';file.accept='.csv,.xlsx';file.setAttribute('aria-label','Deal file')
+  body.append(file)
+  const preview=document.createElement('div')
+  body.append(preview)
+  note('Up to 100 deals and 4 MB. This file is sent to the app server for parsing. No source file is saved.')
+  file.onchange=async()=>{
+    const source=file.files[0]
+    if(!source)return
+    file.disabled=true;preview.textContent='Checking file…'
+    try{
+      if(source.size>4194304)throw Error('File exceeds 4 MB.')
+      const ext=source.name.toLowerCase().endsWith('.xlsx')?'xlsx':'csv'
+      const response=await fetch('/import?format='+ext,{method:'POST',body:source})
+      if(!response.ok)throw Error(await response.text())
+      const deals=await response.json()
+      preview.replaceChildren()
+      note(deals.length+' deals · '+usd(deals.reduce((sum,d)=>sum+Number(d.amount),0))+' total',preview)
+      const list=document.createElement('div');list.className='preview';preview.append(list)
+      for(const d of deals)note(d.name+' · '+usd(Number(d.amount))+' · '+d.odds+'% '+(d.close||'')+(d.include==='no'?' · excluded':''),list)
+      button('Replace pipeline',()=>replace({...last,deals,until:'',sample:false}),preview).className='primary'
+      if(deals.length+last.deals.length<=100)button('Append deals',()=>replace({...last,deals:[...last.deals,...deals],sample:false}),preview)
+    }catch(e){preview.textContent=e.message}
+    finally{file.disabled=false}
+  }
+}
+let riskWasOpen=false
+window.addEventListener('beforeprint',()=>{
+  const risks=$('.risks')
+  if(!risks)return
+  riskWasOpen=risks.open;risks.open=true
+  $('#stamp').textContent=new Date().toLocaleDateString('en-US',{dateStyle:'long'})+' · '+(last.until?'Closing by '+last.until:'All close dates')+' · Target '+usd(Number(last.target))+(last.sample?' · Example':'')
+})
+window.addEventListener('afterprint',()=>{if($('.risks'))$('.risks').open=riskWasOpen})
+$('#report').onclick=()=>window.print()
 render(read('draft',example()))

@@ -10,3 +10,7 @@ test: prepare
 
 build: test
 >go build -o pipeline .
+
+.PHONY: run
+run: build
+>./pipeline
