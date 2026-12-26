@@ -6,7 +6,7 @@
 
 ![Sales forecast with example deals and a revenue distribution](docs/forecast.png)
 
-[Example executive report](docs/sales-report.pdf) · [Example CRM export](examples/deals.csv) · [Method and architecture](docs/model.md)
+[Mobile view](docs/mobile.png) · [Example executive report](docs/sales-report.pdf) · [Example CRM export](examples/deals.csv) · [Method and architecture](docs/model.md)
 
 ## Try a review
 

@@ -20,7 +20,7 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/check"
           source "$RUNNER_TEMP/check/bin/activate"
-          pip install -q playwright==1.55.0 pymupdf==1.26.4
+          pip install -q playwright==1.55.0
           ./pipeline &
           curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8080/ | grep 'Sales forecast'
           python - <<'PY'
@@ -62,7 +62,7 @@ jobs:
                   page.locator("#undo").click()
                   expect(page.locator("#chance")).to_have_text("100.0%")
                   page.locator("#import").click()
-                  page.locator("input[type=file]").set_input_files({"name":"hubspot.csv","mimeType":"text/csv","buffer":b"Deal Name,Amount,Deal Probability,Risk Group\\nDelta,600000,0.5,Board\\nEcho,600000,0.5,Board\\n".replace(b"\\n",b"\n")})
+                  page.locator("input[type=file]").set_input_files({"name":"hubspot.csv","mimeType":"text/csv","buffer":b"Deal Name,Amount,Deal Probability,Risk Group\nDelta,600000,0.5,Board\nEcho,600000,0.5,Board\n"})
                   page.get_by_text("Replace pipeline",exact=True).click()
                   expect(page.locator("#mean")).to_have_text("$600,000")
                   expect(page.locator("#report")).to_be_enabled()
@@ -86,15 +86,3 @@ jobs:
             forecast.png
             mobile.png
             sales-report.pdf
-
-      - name: Review generated demo
-        run: |
-          "$RUNNER_TEMP/check/bin/python" - <<'PY'
-          import pymupdf
-          doc=pymupdf.open('sales-report.pdf')
-          print("Report pages",len(doc))
-          doc[0].get_pixmap().save('proof.png')
-          PY
-          for file in forecast.png mobile.png sales-report.pdf proof.png; do
-            base64 -w 2048 "$file" | sed "s/^/DEMOFILE $file /"
-          done
