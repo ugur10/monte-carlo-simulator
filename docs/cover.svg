@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="344" viewBox="0 0 1200 344" role="img" aria-labelledby="title desc">
+  <title id="title">Sales Forecasting Studio</title>
+  <desc id="desc">Example probability of reaching $110,000. The full pipeline reaches the target in 60.9 percent of simulations. Without Meridian it reaches the target in 16.0 percent.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".35"><stop stop-color="#0b162c"/><stop offset="1" stop-color="#172c55"/></linearGradient>
+    <linearGradient id="fill"><stop stop-color="#657aff"/><stop offset="1" stop-color="#a4bbff"/></linearGradient>
+  </defs>
+  <rect width="1200" height="344" rx="22" fill="url(#bg)"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#f7faff">
+    <g transform="translate(58 46) skewX(-20)">
+      <rect y="13" width="9" height="30" fill="#839aff"/>
+      <rect x="15" y="6" width="9" height="30" fill="#b7c8ff"/>
+      <rect x="30" width="9" height="30" fill="#fff"/>
+    </g>
+    <text x="116" y="75" font-size="16" letter-spacing="3" font-weight="bold" fill="#bfccff">MONTE CARLO</text>
+    <g x="52" font-size="62" letter-spacing="-2.7" font-weight="bold">
+      <text x="52" y="165">Sales Forecasting</text>
+      <text x="52" y="231">Studio</text>
+    </g>
+    <text x="54" y="294" font-size="22" fill="#c2d0ea">Which deals put your target at risk?</text>
+    <path d="M628 50V294" stroke="#43577d"/>
+    <g transform="translate(684 0)">
+      <text y="75" font-size="16" font-weight="bold" fill="#bfccff" letter-spacing="2">EXAMPLE  /  $110,000 TARGET</text>
+      <g font-size="21">
+        <text y="135">Full pipeline</text><text x="460" y="135" text-anchor="end" font-weight="bold">60.9%</text>
+        <text y="226">Without Meridian</text><text x="460" y="226" text-anchor="end" font-weight="bold">16.0%</text>
+      </g>
+      <g fill="#344972"><rect y="150" width="460" height="16" rx="8"/><rect y="241" width="460" height="16" rx="8"/></g>
+      <rect y="150" width="280.14" height="16" rx="8" fill="url(#fill)"/>
+      <rect y="241" width="73.6" height="16" rx="8" fill="#ffc08e"/>
+      <text y="295" font-size="17" fill="#c2d0ea">Target probability across 20,000 simulations</text>
+    </g>
+  </g>
+</svg>
