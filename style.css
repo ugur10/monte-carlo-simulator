@@ -148,3 +148,6 @@ h1{font-size:28pt}
 
 nav button .wide{margin-left:.3em}
 @media print{.risks p{margin:4px 0}.risks summary{padding:10px 0}.riskline{padding:5px 0}.riskline small{display:inline;margin-left:4px;font-size:8pt}.distribution .line h2{font-size:13pt}}
+
+@media print{.bars{background:none;border-bottom:1px solid #bec7da}}
+@media(max-width:740px){.deal [name=odds]{padding-left:56px!important}.intro input[type=date]{min-width:0;box-sizing:border-box}}
