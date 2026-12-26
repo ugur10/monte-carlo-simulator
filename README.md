@@ -3,7 +3,7 @@
 ![Sales Forecasting Studio. Odds of hitting the example target fall from 60.9% to 16.0% without Meridian.](docs/cover.svg)
 
 <p align="center">
-  <a href="https://github.com/ugur10/monte-carlo-simulator/actions/workflows/pipeline.yml"><img alt="Build and browser tests" src="https://github.com/ugur10/monte-carlo-simulator/actions/workflows/pipeline.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/ugur10/sales-forecasting-studio/actions/workflows/pipeline.yml"><img alt="Build and browser tests" src="https://github.com/ugur10/sales-forecasting-studio/actions/workflows/pipeline.yml/badge.svg?branch=main"></a>
   <img alt="Go 1.24+" src="https://img.shields.io/badge/Go-1.24%2B-176786?style=flat">
   <img alt="UI built with templ and Datastar" src="https://img.shields.io/badge/UI-templ%20%2B%20Datastar-354ec3?style=flat">
   <img alt="Single binary" src="https://img.shields.io/badge/deploy-single%20binary-21334d?style=flat">
@@ -43,7 +43,7 @@ The smallest and largest possible outcomes are shown separately. A best case is 
 Install [Go 1.24+](https://go.dev/dl/), GNU Make 4+ and curl. On macOS, use `gmake` if the system Make is older than version 4.
 
 ```sh
-git clone https://github.com/ugur10/monte-carlo-simulator.git sales-forecasting-studio
+git clone https://github.com/ugur10/sales-forecasting-studio.git sales-forecasting-studio
 cd sales-forecasting-studio
 make run
 ```
@@ -112,4 +112,4 @@ The server binds to loopback by default and has no user authentication. Keep it 
 ## Related projects
 
 - [Pricing Strategy Studio](https://github.com/ugur10/pricing-strategy-sandbox) shows how much conversion can change after a price increase while preserving new subscription revenue.
-- The [archived Svelte implementation](https://github.com/ugur10/monte-carlo-simulator/tree/archive/svelte) preserves the earlier configurable JSON API.
+- The [archived Svelte implementation](https://github.com/ugur10/sales-forecasting-studio/tree/archive/svelte) preserves the earlier configurable JSON API.
