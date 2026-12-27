@@ -324,5 +324,5 @@ window.addEventListener('beforeprint',()=>{
 })
 window.addEventListener('afterprint',()=>{if($('.risks'))$('.risks').open=riskWasOpen})
 $('#report').onclick=()=>window.print()
-if(window.studio)$('#privacy').textContent='All calculations and imports run in this browser. Back up your deals before moving this file.'
+if(window.studio)$('#privacy').textContent='All calculations and imports run in this browser. Back up your deals before clearing browser data.'
 render(read('draft',example()))
