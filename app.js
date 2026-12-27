@@ -53,6 +53,7 @@ function refresh(record=true) {
     sample=false
   }
   $('#undo').disabled=!history.length
+  $('#revert').hidden=!history.length
   last=collect()
   $('#state').textContent=write('draft',last)?(sample?'Example pipeline':'Draft saved in this browser'):'Storage unavailable · session only'
   let included=0, excluded=0
@@ -134,6 +135,7 @@ function filterRows(){
   $('#rowhint').hidden=count>0
   $('#rowhint').textContent=last.deals.length?'No matches. Try a different deal or owner.':'Add your first deal or import a CSV or Excel file.'
 }
+$('#revert').onclick=()=>$('#undo').click()
 $('#bring').onclick=()=>$('#import').click()
 $('#fresh').onclick=()=>{replace({target:last.target,until:'',sample:false,deals:[]});$('#editor').scrollIntoView({block:'start'})}
 form.addEventListener('click',e=>{

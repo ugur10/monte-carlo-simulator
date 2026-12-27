@@ -8,6 +8,7 @@ templ answer(o result) {
             <div class="summary" aria-live="polite">
                 <div class="label">Chance of reaching { o.Target }</div>
                 <strong id="chance">{ o.Odds }</strong>
+                <p class="gap">Expected sales · { o.Gap }</p>
                 <dl>
                     <div><dt>Expected sales</dt><dd id="mean">{ o.Mean }</dd></div>
                     <div><dt>Median</dt><dd id="median">{ o.Median }</dd></div>
@@ -81,10 +82,10 @@ templ page() {
                 <form id="pipeline" autocomplete="off">
                     <div class="intro">
                         <div><h1>Sales forecast</h1><div id="stamp"></div><span id="state">Example pipeline</span></div>
-                        <label>Revenue target ($)<input name="target" inputmode="numeric" maxlength="12"/></label>
+                        <label>Revenue target ($)<input name="target" inputmode="numeric" maxlength="16"/></label>
                         <label>Close by<input name="until" type="date"/></label>
                     </div>
-                    <div class="quick"><div id="included"></div><a href="#editor">Edit deals ↓</a><button type="button" id="fresh">Start fresh</button><button type="button" id="bring">Import file</button></div>
+                    <div class="quick"><div><span id="included"></span><button type="button" id="revert" hidden>Undo change</button></div><a href="#editor">Edit deals ↓</a><button type="button" id="fresh">Start fresh</button><button type="button" id="bring">Import file</button></div>
                     <input type="hidden" name="revision"/>
                     <button hidden type="button" id="run" data-on:click="@post('/forecast', {contentType:'form', retryMaxCount:1})">Calculate</button>
                     <div id="notice" role="status"></div>
@@ -115,7 +116,7 @@ templ page() {
                     <input type="hidden" name="include"/>
                     <input type="hidden" name="group"/>
                     <input aria-label="Deal name" name="name" maxlength="160" placeholder="Deal name"/>
-                    <input aria-label="Deal value" inputmode="numeric" name="amount" maxlength="12" placeholder="Value"/>
+                    <input aria-label="Deal value" inputmode="numeric" name="amount" maxlength="16" placeholder="Value"/>
                     <input aria-label="Win probability" inputmode="decimal" name="odds" maxlength="8"/>
                     <input aria-label="Expected close date" type="date" name="close"/><span class="context"></span>
                     <button type="button" class="edit" aria-label="Deal details">•••</button>
