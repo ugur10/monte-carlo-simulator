@@ -21,8 +21,8 @@ type deal struct {
 	group  string
 }
 type risk struct {
-	Name, Exposure, Share, Loss, Amount string
-	Size, impact                        int
+	Name, Exposure, Share, Loss, Amount, Indices string
+	Size, impact                                 int
 }
 type result struct {
 	Floor, Ceiling, Gap, Status                                               string
@@ -155,6 +155,10 @@ func simulate(ds []deal, target int64) result {
 			lost = append(lost, 0)
 		}
 		members[i] = idx
+		if risks[idx].Size > 0 {
+			risks[idx].Indices += ","
+		}
+		risks[idx].Indices += strconv.Itoa(i)
 		risks[idx].Size++
 		amounts[idx] += d.amount
 	}

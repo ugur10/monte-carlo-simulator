@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -16,6 +16,8 @@ jobs:
           cache: true
       - run: make build
       - run: go vet ./...
+      - name: Compile browser calculator from the same Go sources
+        run: GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o offline.wasm offline_js.go model.go import.go view_templ.go
       - name: Check forecasts, imports, accuracy and PDF layout in Chrome
         run: |
           python3 -m venv "$RUNNER_TEMP/check"
@@ -78,11 +80,36 @@ jobs:
                   page.close()
               browser.close()
           PY
-
+          curl -fsS http://127.0.0.1:8080/ > shell.html
+          python bundle.py shell.html offline.wasm "$(go env GOROOT)/lib/wasm/wasm_exec.js" Sales-Forecasting-Studio.html
+          python offline_test.py
       - uses: actions/upload-artifact@v4
         with:
-          name: studio-preview
+          name: studio-output
+          if-no-files-found: error
           path: |
-            forecast.png
+            Sales-Forecasting-Studio.zip
             mobile.png
+            forecast.png
             sales-report.pdf
+
+  previews:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: studio-output
+          path: output
+      - name: Update verified previews
+        run: |
+          mkdir -p docs
+          cp output/*.png output/sales-report.pdf docs/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/mobile.png docs/forecast.png docs/sales-report.pdf
+          git diff --cached --quiet || (git commit -m "Update tested studio previews" && git push)

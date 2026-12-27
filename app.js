@@ -35,6 +35,7 @@ function append(d) {
   return row
 }
 function render(data) {
+  $('#find').value=''
   sample=data.sample
   form.elements.target.value=data.target
   form.elements.until.value=data.until
@@ -54,15 +55,28 @@ function refresh(record=true) {
   $('#undo').disabled=!history.length
   last=collect()
   $('#state').textContent=write('draft',last)?(sample?'Example pipeline':'Draft saved in this browser'):'Storage unavailable · session only'
+  let included=0, excluded=0
   Array.from(rows.children).forEach((row,i)=>{
     const d=last.deals[i]
-    row.classList.toggle('muted',d.include==='no'||Boolean(last.until&&(!d.close||d.close>last.until)))
+    const why=d.include==='no'?'Excluded':last.until&&!d.close?'No close date':last.until&&d.close>last.until?'After cutoff':''
+    if(!why)included++
+    else excluded+=Number(d.amount)||0
+    row.classList.toggle('muted',!!why)
+    row.querySelector('.context').textContent=[why,d.owner,d.stage,d.group?'Linked: '+d.group:''].filter(Boolean).join(' · ')
   })
+  $('#included').textContent=included+' of '+last.deals.length+' deals included'+(included<last.deals.length?' · '+usd(excluded)+' excluded':'')
+  filterRows()
   clearTimeout(timer)
   clearTimeout(failure)
   $('#notice').textContent='Updating…'
   $('#answer').setAttribute('aria-busy','true')
   timer=setTimeout(()=>{
+    if(window.studio){
+      const html=studio.forecast(new URLSearchParams(new FormData(form)).toString())
+      if(!html){$('#notice').textContent='Could not calculate. Review your deal entries.';return}
+      $('#answer').outerHTML=html
+      return
+    }
     $('#run').click()
     failure=setTimeout(()=>{
       $('#notice').textContent='Forecast unavailable. Previous results may be out of date. '
@@ -74,6 +88,13 @@ function ready() {
   if($('#answer').dataset.revision!==String(revision))return
   $('#report').disabled=!$('#chance')
   document.querySelectorAll('[data-height]').forEach(el=>el.style.height=el.dataset.height+'%')
+  const mark=$('#marker')
+  if(mark){
+    const ratio=Number(last.target)/amount($('#gross').textContent)
+    mark.hidden=ratio>1
+    mark.style.left=(100*ratio)+'%'
+    mark.className=ratio<.23?'left':ratio>.77?'right':''
+  }
   clearTimeout(failure)
   $('#answer').removeAttribute('aria-busy')
   $('#notice').textContent=''
@@ -101,13 +122,39 @@ function field(title,value='',multi=false) {
 }
 $('#dismiss').onclick=()=>panel.close()
 form.onsubmit=e=>{e.preventDefault();refresh(false)}
+function filterRows(){
+  const q=$('#find').value.trim().toLowerCase()
+  let count=0
+  Array.from(rows.children).forEach((row,i)=>{
+    const d=last.deals[i]
+    row.hidden=!!q&&![d.name,d.owner,d.stage,d.group].some(v=>String(v||'').toLowerCase().includes(q))
+    if(!row.hidden)count++
+  })
+  $('#visibility').textContent=q?count+' shown · forecast unchanged':''
+  $('#rowhint').hidden=count>0
+  $('#rowhint').textContent=last.deals.length?'No matches. Try a different deal or owner.':'Add your first deal or import a CSV or Excel file.'
+}
+$('#bring').onclick=()=>$('#import').click()
+$('#fresh').onclick=()=>{replace({target:last.target,until:'',sample:false,deals:[]});$('#editor').scrollIntoView({block:'start'})}
+form.addEventListener('click',e=>{
+  if(e.target.id!=='stress'||$('#answer').dataset.revision!==String(revision))return
+  const active=Array.from(rows.children).filter(row=>!row.classList.contains('muted'))
+  for(const index of e.target.dataset.members.split(',')){
+    const row=active[Number(index)]
+    if(row){row.querySelector('[name=include]').value='no';row.querySelector('[type=checkbox]').checked=false}
+  }
+  refresh()
+})
 form.oninput=e=>{
+  if(e.target.id==='find'){filterRows();return}
+  if(e.target.matches('[name=amount],[name=target]')&&/^\$?(?:\d+|\d{1,3}(,\d{3})+)$/.test(e.target.value)) e.target.value=e.target.value.replace(/[$,]/g,'')
   if(e.target.type==='checkbox') e.target.closest('.row').querySelector('[name=include]').value=e.target.checked?'yes':'no'
   refresh()
 }
 $('#undo').onclick=()=>{if(history.length)render(history.pop())}
 $('#add').onclick=()=>{
   if(rows.childElementCount>=100){alert('This forecast holds up to 100 deals.');return}
+  $('#find').value=''
   const row=append({include:'yes',odds:50})
   refresh()
   row.querySelector('[name=name]').focus()
@@ -176,7 +223,7 @@ function scenarios(){
       button('Actuals',()=>actuals(s),item)
     }
     button('Load',()=>replace(s.data),item)
-    button('Compare',()=>{baseline=s;panel.close();ready()},item)
+    button('Compare',()=>{baseline=s;panel.close();ready();$('#compare').scrollIntoView({block:'center'})},item)
     button('Delete',()=>{
       if(!confirm('Delete this saved scenario?'))return
       saved.splice(i,1)
@@ -238,7 +285,7 @@ $('#import').onclick=()=>{
   body.append(file)
   const preview=document.createElement('div')
   body.append(preview)
-  note('Up to 100 deals and 4 MB. This file is sent to the app server for parsing. No source file is saved.')
+  note(window.studio?'Up to 100 deals and 4 MB. The file is processed here, in your browser.':'Up to 100 deals and 4 MB. The app server processes the file without saving it.')
   file.onchange=async()=>{
     const source=file.files[0]
     if(!source)return
@@ -246,9 +293,16 @@ $('#import').onclick=()=>{
     try{
       if(source.size>4194304)throw Error('File exceeds 4 MB.')
       const ext=source.name.toLowerCase().endsWith('.xlsx')?'xlsx':'csv'
-      const response=await fetch('/import?format='+ext,{method:'POST',body:source})
-      if(!response.ok)throw Error(await response.text())
-      const deals=await response.json()
+      let deals
+      if(window.studio){
+        const result=studio.parse(new Uint8Array(await source.arrayBuffer()),ext)
+        if(!result.startsWith('['))throw Error(result)
+        deals=JSON.parse(result)
+      }else{
+        const response=await fetch('/import?format='+ext,{method:'POST',body:source})
+        if(!response.ok)throw Error(await response.text())
+        deals=await response.json()
+      }
       preview.replaceChildren()
       note(deals.length+' deals · '+usd(deals.reduce((sum,d)=>sum+Number(d.amount),0))+' total',preview)
       const list=document.createElement('div');list.className='preview';preview.append(list)
@@ -268,4 +322,5 @@ window.addEventListener('beforeprint',()=>{
 })
 window.addEventListener('afterprint',()=>{if($('.risks'))$('.risks').open=riskWasOpen})
 $('#report').onclick=()=>window.print()
+if(window.studio)$('#privacy').textContent='All calculations and imports run in this browser. Back up your deals before moving this file.'
 render(read('draft',example()))

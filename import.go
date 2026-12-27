@@ -16,14 +16,32 @@ import (
 	"github.com/xuri/excelize/v2"
 )
 
+const maxUploadBytes = 4 << 20
+
+// parseUpload validates the same file sizes and formats in the HTTP and WASM clients.
+// An omitted format keeps the original CSV default.
+func parseUpload(data []byte, format string) ([]map[string]string, error) {
+	if len(data) > maxUploadBytes {
+		return nil, fmt.Errorf("Choose a file of 4 MB or less.")
+	}
+	switch strings.ToLower(strings.TrimSpace(format)) {
+	case "", "csv":
+		return parseSheet(data, false)
+	case "xlsx":
+		return parseSheet(data, true)
+	default:
+		return nil, fmt.Errorf("Choose a CSV or XLSX file.")
+	}
+}
+
 func importDeals(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
-	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4<<20))
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxUploadBytes))
 	if err != nil {
-		http.Error(w, "Choose a file smaller than 4 MB.", 413)
+		http.Error(w, "Choose a file of 4 MB or less.", 413)
 		return
 	}
-	rows, err := parseSheet(raw, r.URL.Query().Get("format") == "xlsx")
+	rows, err := parseUpload(raw, r.URL.Query().Get("format"))
 	if err != nil {
 		http.Error(w, err.Error(), 400)
 		return
@@ -168,8 +186,13 @@ func parseSheet(raw []byte, xlsx bool) ([]map[string]string, error) {
 		if d["name"] == "" || len(d["name"]) > 160 || len(d["group"]) > 80 || len(d["owner"]) > 80 || len(d["stage"]) > 80 || len(d["notes"]) > 2000 {
 			return nil, fmt.Errorf("Row %d has a missing name or oversized text field.", line)
 		}
-		if d["include"] != "no" {
+		switch strings.ToLower(strings.TrimSpace(d["include"])) {
+		case "", "yes", "true", "1":
 			d["include"] = "yes"
+		case "no", "false", "0":
+			d["include"] = "no"
+		default:
+			return nil, fmt.Errorf("Row %d: use yes/no, true/false or 1/0 for Include, or leave it blank.", line)
 		}
 		out = append(out, d)
 	}
