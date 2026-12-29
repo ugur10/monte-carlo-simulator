@@ -44,6 +44,7 @@ function render(data) {
   refresh(false)
 }
 function refresh(record=true) {
+  $("#analysis").hidden=true
   form.elements.revision.value=String(++revision)
   $('#report').disabled=true
   $('#compare').hidden=true
@@ -100,6 +101,7 @@ function ready() {
   $('#answer').removeAttribute('aria-busy')
   $('#notice').textContent=''
   compare()
+  briefing()
 }
 new MutationObserver(changes=>{
   if(changes.some(c=>(c.attributeName==='data-revision'||(c.type!=='attributes'&&c.target.closest?.('#answer')))||Array.from(c.addedNodes).some(n=>n.id==='answer'))) ready()
@@ -208,6 +210,7 @@ $('#save').onclick=()=>{
   title.select()
 }
 function scenarios(){
+  briefing()
   openPanel('Saved scenarios')
   const tracked=saved.filter(s=>s.actual!=null&&s.metrics)
   if(tracked.length)note('Mean absolute error '+usd(tracked.reduce((sum,s)=>sum+Math.abs(s.actual-amount(s.metrics.Expected)),0)/tracked.length)+' across '+tracked.length+' recorded forecasts.')
