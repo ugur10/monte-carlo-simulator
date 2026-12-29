@@ -186,3 +186,11 @@ function briefing() {
     root,
   );
 }
+
+function chartTarget(fraction, gross) {
+  return Math.min(
+    1e11,
+    Math.max(1, Math.round(Math.min(1, Math.max(0, fraction)) * gross)),
+  );
+}
+if (typeof module !== "undefined") module.exports.chartTarget = chartTarget;

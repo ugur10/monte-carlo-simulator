@@ -30,3 +30,6 @@ assert.equal(
 assert.equal(model.accuracy([[0.5, 100, 110, 110]]).brier, 0.25);
 assert.equal(model.accuracy([[1, 100, 100, 100]]).bands[4].hits, 1);
 assert.equal(model.accuracy([]).mae, 0);
+assert.equal(model.chartTarget(0.5, 1500), 750);
+assert.equal(model.chartTarget(-0.2, 1500), 1);
+assert.equal(model.chartTarget(1, 2e11), 1e11);
