@@ -101,3 +101,8 @@ func TestOddsCurve(t *testing.T) {
 		}
 	}
 }
+func TestPreviewTie(t *testing.T) {
+	if got := sampleText(19850); got != "19850:99.2%" {
+		t.Errorf("preview %s differs from applied forecast", got)
+	}
+}

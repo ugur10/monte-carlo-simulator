@@ -103,6 +103,11 @@ func pct(n int) string {
 	return fmt.Sprintf("%.1f%%", float64(n)*100/trials)
 }
 
+// Keep labels on the same rounding path as the headline forecast.
+func sampleText(n int) string {
+	return strconv.Itoa(n) + ":" + pct(n)
+}
+
 // Count the sorted trials that meet each whole-percent share of pipeline value.
 // Match the nearest whole-dollar amount shown by the target picker.
 func survival(sorted []int64, gross int64) []int {
@@ -221,7 +226,7 @@ func simulate(ds []deal, target int64) result {
 	out.Floor, out.Ceiling = money(floor), money(ceiling)
 	samples := make([]string, 0, 101)
 	for _, n := range survival(totals, gross) {
-		samples = append(samples, strconv.Itoa(n))
+		samples = append(samples, sampleText(n))
 	}
 	out.Curve = strings.Join(samples, ",")
 	out.Peak = pct(peak)

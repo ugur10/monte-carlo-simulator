@@ -87,12 +87,13 @@ function refresh(record=true) {
   },180)
 }
 let keyboardBar
-let oddsMode = false, previousPlot, previewIndex
+let refocusOdds=false, oddsMode = false, previousPlot, previewIndex
 const motionOK=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function drawOutcomes(gross,items,chance){
   const panel=$('.odds')
-  const counts=panel.dataset.curve.split(',').map(Number)
+  const samples=panel.dataset.curve.split(',').map(sample=>sample.split(':'))
+  const counts=samples.map(([count])=>Number(count))
   const levels=counts.map((n,i)=>[i*6,180*(1-n/20000)])
   const path='M'+levels.map(([x,y])=>x+' '+y).join(' L')
   $('#river').setAttribute('d',path)
@@ -103,7 +104,7 @@ function drawOutcomes(gross,items,chance){
   const price=i=>Math.round(gross*i/100)
   const pick=()=>{
     const i=Number(slider.value), cash=price(i), hits=counts[i]
-    const odds=hits>0&&hits<10?'<0.1%':hits<20000&&hits>19990?'>99.9%':(hits/200).toFixed(1)+'%'
+    const odds=samples[i][1]
     const summary=usd(cash)+'  ·  '+odds
     $('#chanceAt').dataset.result=summary
     slider.setAttribute('aria-valuetext',summary)
@@ -123,6 +124,7 @@ function drawOutcomes(gross,items,chance){
   }
   apply.onclick=()=>{
     if($('#answer').hasAttribute('aria-busy')||apply.disabled)return
+    refocusOdds=document.activeElement===apply
     form.elements.target.value=String(price(Number(slider.value)))
     refresh()
   }
@@ -134,6 +136,10 @@ function drawOutcomes(gross,items,chance){
     panel.hidden=!on
   }
   mode(oddsMode)
+  if(refocusOdds && oddsMode && (document.activeElement===document.body || document.activeElement===apply)){
+    slider.focus({preventScroll:true})
+  }
+  refocusOdds=false
   $('#survive').onclick=()=>mode(true)
   $('#histogram').onclick=()=>mode(false)
   const heights=items.map(bar=>Array.from(bar.children,b=>Number(b.dataset.height)))

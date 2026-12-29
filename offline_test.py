@@ -26,6 +26,7 @@ with sync_playwright() as p:
         expect(page.locator("[name=target]")).to_have_value("110000")
         page.locator("#applyOdds").click()
         expect(page.locator("#marker span")).to_have_text("$1,810")
+        expect(slider).to_be_focused()
         page.locator("#revert").click()
         expect(page.locator("#chance")).to_have_text("60.9%")
         page.locator("#histogram").click()
