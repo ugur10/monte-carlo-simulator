@@ -122,13 +122,16 @@ function chartControls(){
     bar.setAttribute('aria-label',bar.dataset.tip+' · Set target to '+usd(mid))
     bar.onfocus=()=>show(mid)
     bar.onblur=()=>{guide.hidden=true}
+    function selectMidpoint(){
+      if(!picking()||mid===Number(last.target))return
+      keyboardBar=index
+      use(mid)
+    }
+    bar.onclick=e=>{if(e.detail===0)selectMidpoint()}
     bar.onkeydown=e=>{
       if(e.key==='Enter'||e.key===' '){
         e.preventDefault()
-        if(picking()&&!e.repeat&&mid!==Number(last.target)){
-          keyboardBar=index
-          use(mid)
-        }
+        if(!e.repeat)selectMidpoint()
       }
     }
   })
