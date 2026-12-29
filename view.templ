@@ -55,7 +55,7 @@ templ answer(o result) {
                       <input type="range" min="0" max="100" value="50" id="oddsAt" aria-label="Preview target by percent of pipeline"/>
                     </div>
                     <div class="axis"><span>$0</span><span>{ o.Gross }</span></div>
-                    <div class="applyLine"><span>Move along the curve to preview</span><button type="button" id="applyOdds">Set target</button></div>
+                    <div class="applyLine"><span>Click or drag to pin a target</span><button type="button" id="applyOdds">Set target</button></div>
                 </div>
                 <div class="bands"><span>Minimum <b id="floor">{ o.Floor }</b></span><span>Middle 80% <b id="range">{ o.Low } to { o.High }</b></span><span>Maximum <b id="ceiling">{ o.Ceiling }</b></span></div>
             </div>
