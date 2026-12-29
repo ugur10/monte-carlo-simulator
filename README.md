@@ -1,15 +1,17 @@
-# Sales Forecasting Studio
+# <img src="docs/mark.svg" width="34" height="34" align="center" alt="">  Sales Forecasting Studio
 
-What are the odds of hitting a higher target? Try it across 20,000 simulated outcomes.
+Test a quarterly target against 20,000 simulated outcomes, then compare the forecast with actual sales.
 
-**[Open the forecast →](https://ugur10.github.io/sales-forecasting-studio/)** · [Offline ZIP](https://github.com/ugur10/sales-forecasting-studio/releases/download/offline-1.4.0/Sales-Forecasting-Studio.zip) · [Sample report](docs/sales-report.pdf) · [Mobile](docs/mobile.png)
+**[Run a forecast →](https://ugur10.github.io/sales-forecasting-studio/)** · [Offline ZIP](https://github.com/ugur10/sales-forecasting-studio/releases/download/offline-1.4.0/Sales-Forecasting-Studio.zip)
 
 [![Setting a higher sales target lowers the simulated chance of reaching it from 60.9% to 31.8%](docs/demo.gif)](https://ugur10.github.io/sales-forecasting-studio/)
 
-Pick a point on **Target odds**, then test what happens if Meridian falls through. Save the forecast and enter actual revenue later to measure accuracy. CSV exports contain deals only.
-
 <details>
-<summary>Run locally</summary>
+<summary>Usage and local setup</summary>
+
+Choose a target under **Target odds** and test how losing Meridian affects your chances. Save a forecast before recording actual revenue. CSV exports contain deals only.
+
+[Sample report](docs/sales-report.pdf) · [Mobile](docs/mobile.png)
 
 Use Go 1.24+, GNU Make 4+ and curl.
 
