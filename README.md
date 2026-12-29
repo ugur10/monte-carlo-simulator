@@ -2,7 +2,7 @@
 
 Estimate the odds of reaching a sales target, find the deal that matters most and test what happens if it slips.
 
-**[Open the forecast](https://ugur10.github.io/sales-forecasting-studio/)** · [Download for offline use](https://github.com/ugur10/sales-forecasting-studio/releases/download/offline-1.0.0/Sales-Forecasting-Studio.zip) · [Mobile view](docs/mobile.png) · [Sample report](docs/sales-report.pdf) · [Model notes](docs/model.md)
+**[Open the forecast](https://ugur10.github.io/sales-forecasting-studio/)** · [Previous offline release](https://github.com/ugur10/sales-forecasting-studio/releases/download/offline-1.0.0/Sales-Forecasting-Studio.zip) · [Mobile view](docs/mobile.png) · [Sample report](docs/sales-report.pdf) · [Model notes](docs/model.md)
 
 Calculations and imports run in your browser. For offline use, extract the ZIP and open `Sales-Forecasting-Studio.html`. Each version saves your work separately.
 
@@ -42,3 +42,9 @@ Open [127.0.0.1:8080](http://127.0.0.1:8080). This version sends inputs to the l
 [Automated checks](.github/workflows/pipeline.yml) run Go tests, browser checks and an offline test of the extracted ZIP. Both editions use the same [model](model.go), [spreadsheet importer](import.go) and [views](view.templ).
 
 [Pricing Strategy Studio](https://github.com/ugur10/pricing-strategy-studio) · [Archived Svelte version](https://github.com/ugur10/sales-forecasting-studio/tree/archive/svelte)
+
+## Executive outlook
+
+Compare simulated P10 and P90 with the analytical mean. The risk comparison computes how common draws change revenue dispersion using the exact covariance of linked wins. Missing dates, late deals and concentrated revenue trigger review prompts.
+
+Save one scenario per period and enter actual revenue in Scenarios → Actuals. The report measures revenue error, signed bias, Brier score and observed versus predicted target attainment in five bands. It uses displayed probabilities including rounded tails. Calibration is descriptive and does not rewrite deal probabilities. Run `node analysis.test.cjs` for fixed fixtures.
