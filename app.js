@@ -87,6 +87,75 @@ function refresh(record=true) {
   },180)
 }
 let keyboardBar
+let oddsMode = false, previousPlot, previewIndex
+const motionOK=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
+
+function drawOutcomes(gross,items,chance){
+  const panel=$('.odds')
+  const counts=panel.dataset.curve.split(',').map(Number)
+  const levels=counts.map((n,i)=>[i*6,180*(1-n/20000)])
+  const path='M'+levels.map(([x,y])=>x+' '+y).join(' L')
+  $('#river').setAttribute('d',path)
+  $('#mountain').setAttribute('d',path+' V180 H0Z')
+  const slider=$('#oddsAt')
+  const apply=$('#applyOdds')
+  const track=$('.tracing')
+  const price=i=>Math.round(gross*i/100)
+  const pick=()=>{
+    const i=Number(slider.value), cash=price(i), hits=counts[i]
+    const odds=hits>0&&hits<10?'<0.1%':hits<20000&&hits>19990?'>99.9%':(hits/200).toFixed(1)+'%'
+    const summary=usd(cash)+'  ·  '+odds
+    $('#chanceAt').dataset.result=summary
+    slider.setAttribute('aria-valuetext',summary)
+    track.style.setProperty('--x',i+'%')
+    track.style.setProperty('--y',100-hits/200+'%')
+    apply.disabled=!cash||cash>1e11||cash===Number(last.target)
+    apply.title=cash>1e11?'Choose up to $100 billion':!cash?'Choose at least $1':cash===Number(last.target)?'Current target':'Set target to '+usd(cash)
+  }
+  slider.value=previewIndex??Math.round(100*Number(last.target)/gross)
+  pick()
+  slider.oninput=()=>{previewIndex=Number(slider.value);pick()}
+  track.onpointermove=e=>{
+    if(e.pointerType!=='mouse'||e.buttons)return
+    const rect=track.getBoundingClientRect()
+    slider.value=Math.round((e.clientX-rect.left)*100/rect.width)
+    slider.oninput()
+  }
+  apply.onclick=()=>{
+    if($('#answer').hasAttribute('aria-busy')||apply.disabled)return
+    form.elements.target.value=String(price(Number(slider.value)))
+    refresh()
+  }
+  function mode(on){
+    oddsMode=on
+    $('#survive').setAttribute('aria-pressed',on)
+    $('#histogram').setAttribute('aria-pressed',!on)
+    $('.hist').hidden=on
+    panel.hidden=!on
+  }
+  mode(oddsMode)
+  $('#survive').onclick=()=>mode(true)
+  $('#histogram').onclick=()=>mode(false)
+  const heights=items.map(bar=>Array.from(bar.children,b=>Number(b.dataset.height)))
+  const ratio=Math.min(1,Number(last.target)/gross)
+  if(motionOK()){
+    const options={duration:540,easing:'cubic-bezier(.2,.8,.2,1)'}
+    items.forEach((bar,i)=>Array.from(bar.children).forEach((el,j)=>{
+      el.animate([{height:(previousPlot?.heights[i][j]??0)+'%'},{height:heights[i][j]+'%'}],
+       {...options,delay:previousPlot?0:i*12,fill:'backwards'})
+    }))
+    $('#sweep').animate([{strokeDasharray:(previousPlot?.chance??0)+' 100'},{strokeDasharray:chance+' 100'}],options)
+    if(previousPlot)$('#marker').animate([{left:100*previousPlot.ratio+'%'},{left:100*ratio+'%'}],options)
+  }
+  previousPlot={chance,heights,ratio}
+  const bounds=$('#range').textContent.split(' to ').map(amount)
+  const band=$('.bands')
+  band.style.setProperty('--start',100*bounds[0]/gross+'%')
+  band.style.setProperty('--end',100*bounds[1]/gross+'%')
+  band.style.setProperty('--median',100*amount($('#median').textContent)/gross+'%')
+  document.querySelectorAll('.riskDelta').forEach(el=>el.style.setProperty('--drop',Math.min(100,amount(el.textContent))+'%'))
+}
+
 function chartControls(){
   const chance=amount($('#chance').textContent)
   const arc=$('#sweep')
@@ -96,6 +165,7 @@ function chartControls(){
   const guide=$('#guide')
   const gross=amount($('#gross').textContent)
   const items=Array.from(bars.querySelectorAll('.bar'))
+  drawOutcomes(gross,items,chance)
   const picking=()=>!$('#answer').hasAttribute('aria-busy')
   const at=e=>{
     const box=bars.getBoundingClientRect()
@@ -205,6 +275,7 @@ form.addEventListener('click',e=>{
   refresh()
 })
 form.oninput=e=>{
+  if(e.target.id==='oddsAt')return
   if(e.target.id==='find'){filterRows();return}
   if(e.target.matches('[name=amount],[name=target]')&&/^\$?(?:\d+|\d{1,3}(,\d{3})+)$/.test(e.target.value)) e.target.value=e.target.value.replace(/[$,]/g,'')
   if(e.target.type==='checkbox') e.target.closest('.row').querySelector('[name=include]').value=e.target.checked?'yes':'no'

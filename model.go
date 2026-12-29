@@ -25,6 +25,8 @@ type risk struct {
 	Size, impact                                 int
 }
 type result struct {
+	Curve                                                                     string
+	Peak                                                                      string
 	Floor, Ceiling, Gap, Status                                               string
 	Risks                                                                     []risk
 	Revision                                                                  string
@@ -100,6 +102,18 @@ func pct(n int) string {
 	}
 	return fmt.Sprintf("%.1f%%", float64(n)*100/trials)
 }
+
+// Count the sorted trials that meet each whole-percent share of pipeline value.
+// Match the nearest whole-dollar amount shown by the target picker.
+func survival(sorted []int64, gross int64) []int {
+	counts := make([]int, 101)
+	for i := range counts {
+		threshold := (gross*int64(i) + 50) / 100
+		counts[i] = len(sorted) - sort.Search(len(sorted), func(k int) bool { return sorted[k] >= threshold })
+	}
+	return counts
+}
+
 func simulate(ds []deal, target int64) result {
 	var gross int64
 	var mean float64
@@ -205,6 +219,12 @@ func simulate(ds []deal, target int64) result {
 	sort.Slice(totals, func(i, j int) bool { return totals[i] < totals[j] })
 	out := result{Odds: pct(hits), Mean: money(int64(math.Round(mean))), Low: money(totals[trials/10]), High: money(totals[trials*9/10]), Median: money(totals[trials/2]), Gross: money(gross), Target: money(target), Count: strconv.Itoa(len(ds))}
 	out.Floor, out.Ceiling = money(floor), money(ceiling)
+	samples := make([]string, 0, 101)
+	for _, n := range survival(totals, gross) {
+		samples = append(samples, strconv.Itoa(n))
+	}
+	out.Curve = strings.Join(samples, ",")
+	out.Peak = pct(peak)
 	diff := int64(math.Round(mean)) - target
 	out.Gap = money(diff) + " above target"
 	if diff < 0 {

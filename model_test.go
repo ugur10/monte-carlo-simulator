@@ -88,3 +88,16 @@ func TestImports(t *testing.T) {
 		t.Fatal(x, e)
 	}
 }
+
+func TestOddsCurve(t *testing.T) {
+	// Reach or exceed the threshold, including ties.
+	points := survival([]int64{0, 25, 50, 50, 100}, 100)
+	if len(points) != 101 || points[0] != 5 || points[50] != 3 || points[51] != 1 || points[100] != 1 {
+		t.Fatal(points)
+	}
+	for i := 1; i < len(points); i++ {
+		if points[i] > points[i-1] {
+			t.Fatal(i)
+		}
+	}
+}
