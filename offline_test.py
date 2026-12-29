@@ -19,6 +19,11 @@ with sync_playwright() as p:
         expect(page.locator("#chance")).to_have_text("60.9%")
         page.locator("#survive").click()
         slider=page.locator("#oddsAt")
+        plot = slider.bounding_box()
+        slider.click(position={"x":plot["width"]*.33,"y":38})
+        pinned = slider.input_value()
+        slider.hover(position={"x":plot["width"]*.8,"y":48})
+        assert pinned == slider.input_value(), "Moving to Set target must keep the chosen sample"
         slider.press("Home")
         expect(page.locator("#applyOdds")).to_be_disabled()
         slider.press("ArrowRight")

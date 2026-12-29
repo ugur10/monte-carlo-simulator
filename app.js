@@ -115,12 +115,15 @@ function drawOutcomes(gross,items,chance){
   }
   slider.value=previewIndex??Math.round(100*Number(last.target)/gross)
   pick()
-  slider.oninput=()=>{previewIndex=Number(slider.value);pick()}
+  let pinned=false
+  const selectSample=()=>{previewIndex=Number(slider.value);pick()}
+  slider.onpointerdown=()=>{pinned=true}
+  slider.oninput=()=>{pinned=true;selectSample()}
   track.onpointermove=e=>{
-    if(e.pointerType!=='mouse'||e.buttons)return
+    if(pinned||e.pointerType!=='mouse'||e.buttons)return
     const rect=track.getBoundingClientRect()
     slider.value=Math.round((e.clientX-rect.left)*100/rect.width)
-    slider.oninput()
+    selectSample()
   }
   apply.onclick=()=>{
     if($('#answer').hasAttribute('aria-busy')||apply.disabled)return
