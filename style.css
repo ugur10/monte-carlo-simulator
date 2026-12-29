@@ -350,3 +350,69 @@ nav button,nav button.export{font-size:12px;padding:6px}
   .legend span+span:before{background:#0a625d}
   .summary .gap{overflow-wrap:normal}
 }
+
+/* Forecast explorer */
+@media screen {
+  .distribution{container-type:inline-size;gap:12px}
+  .modes{display:flex;background:#090f20;padding:4px;border-radius:9px}
+  .modes button{font-size:13px;padding:6px 12px;min-height:32px;color:#b0bed9}
+  .modes [aria-pressed=true]{background:#2e3955;color:white;box-shadow:0 1px 5px #02091677}
+  .hist,.odds{min-width:0}
+  .hist[hidden],.odds[hidden]{display:none}
+  .hist{margin-top:2px}
+  .legend .pick{display:block;font-variant-numeric:tabular-nums}
+  .bars{height:184px;gap:clamp(2px,.65cqw,6px);border-bottom:1px solid #536183;
+    background:repeating-linear-gradient(to right,#64779518 0 1px,transparent 1px 12.5%),repeating-linear-gradient(to top,#6077ad44 0 1px,transparent 1px 25%)}
+  .bar b{border-radius:4px 4px 0 0;box-shadow:inset 0 1px #ffffff40;background:linear-gradient(#76fbe2,#2eac9c)}
+  .bar b+b{background:repeating-linear-gradient(130deg,#ffffff1a 0 1px,transparent 1px 5px),linear-gradient(#b8abff,#7363da)}
+  .bar{transition:opacity .15s}
+  .bars:has(.bar:hover) .bar:not(:hover){opacity:.52}
+  .bars:before{content:attr(data-peak);color:#a7b4ce;position:absolute;top:-22px;left:0;font-size:11px}
+  .axis{padding-top:6px;font-variant-numeric:tabular-nums}
+  .hist .axis{margin-bottom:1px}
+  #marker{border-color:#ffe29b}
+  #marker span{background:#ffe29b;color:#261d1b;font-variant-numeric:tabular-nums}
+  .summary{background:radial-gradient(ellipse at 50% 16%,#25365377,transparent 72%),#141f39}
+  .dial{width:min(265px,100%)}
+  #sweep{filter:drop-shadow(0 0 6px #42e7c94d)}
+  .bands{isolation:isolate;position:relative;border:0;padding-top:20px;margin:8px 0 0}
+  .bands:before,.bands:after{content:"";position:absolute;top:0;height:5px;border-radius:8px;left:0;right:0;background:linear-gradient(to right,#303d5e var(--start),#968aff var(--start),#67efd4 var(--end),#303d5e var(--end))}
+  .bands:after{top:-4px;left:clamp(0%,var(--median),100%);width:3px;height:13px;transform:translateX(-50%);background:white;box-shadow:0 0 0 2px #121d33}
+  .bands span:nth-child(2){color:#cbddff}
+  .bands span b{color:white}
+  .riskDelta{background:linear-gradient(to right,#a59afd var(--drop),#394366 var(--drop)) left bottom/100% 4px no-repeat;padding-bottom:8px}
+  .oddsRead,.applyLine{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:8px;color:var(--dim)}
+  #chanceAt:after{content:attr(data-result);color:#86f6de;font:600 17px 'Space Grotesk';letter-spacing:-.03em}
+  .tracing{position:relative;margin:24px 8px 6px 44px;height:170px;background:repeating-linear-gradient(to top,#6077ad55 0 1px,transparent 1px 25%);border-top:1px solid var(--rule)}
+  .tracing svg{display:block;width:100%;height:100%;overflow:visible}
+  .levels{position:absolute;inset:-8px auto -8px -43px;font-size:11px;color:var(--dim);display:flex;flex-direction:column;justify-content:space-between}
+  #oddsAt{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;appearance:none;background:transparent;border:none;color:transparent;padding:0;margin:0}
+  #oddsAt::-webkit-slider-thumb{appearance:none;border:none;width:1px;background:none}
+  #oddsAt::-moz-range-thumb{background:transparent;border:none;width:1px}
+  .tracker{position:absolute;top:0;bottom:0;left:var(--x);border-left:1px dashed #9dd9d9}
+  .tracker:before{content:"";position:absolute;left:-1px;top:var(--y);transform:translate(-50%,-50%);width:10px;height:10px;background:#0f152b;border:3px solid #77ffe7;border-radius:50%;box-shadow:0 0 0 6px #67fde02b}
+  .odds .axis{margin-left:40px}
+  .applyLine button{min-height:32px;background:#253a53;color:#82f2da;padding:6px 15px}
+  .summary .gap{font-variant-numeric:tabular-nums}
+  @container(max-width:500px){
+    .distribution .line h2{font-size:17px}
+    .modes button{font-size:12px;padding:6px}
+    .legend .pick{font-size:11px}
+    .legend{gap:8px}
+    .bars,.tracing{height:136px}
+    #chanceAt:after{font-size:14px}
+    .applyLine{font-size:12px}
+    .line{flex-wrap:wrap}
+  }
+  @container(max-width:330px){.legend .pick{display:none}.bands b{font-size:12px}.line h2{display:none}.modes{width:100%}.modes button{flex:1}}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+  .odds #river{animation:drawLine .7s cubic-bezier(.2,.8,.3,1);stroke-dasharray:1}
+  .odds #mountain,.insight>div,dialog[open],.hist{animation:riseIn .32s ease-out}
+  .riskDelta{animation:riseIn .35s ease-out}
+  button{transition:background .2s,color .2s,transform .2s}
+  button:active{transform:scale(.97)}
+}
+@keyframes drawLine{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes riseIn{from{opacity:0;transform:translateY(5px)}}
+@media print{.modes,.odds{display:none!important}.hist[hidden]{display:block!important}}

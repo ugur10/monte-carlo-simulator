@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 from zipfile import ZipFile
 from playwright.sync_api import sync_playwright, expect
@@ -16,6 +17,19 @@ with sync_playwright() as p:
         expect(page.locator("#studio-loading")).to_be_hidden(timeout=15000)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         expect(page.locator("#chance")).to_have_text("60.9%")
+        page.locator("#survive").click()
+        slider=page.locator("#oddsAt")
+        slider.press("Home")
+        expect(page.locator("#applyOdds")).to_be_disabled()
+        slider.press("ArrowRight")
+        expect(slider).to_have_attribute("aria-valuetext", re.compile(r"\$1,810"))
+        expect(page.locator("[name=target]")).to_have_value("110000")
+        page.locator("#applyOdds").click()
+        expect(page.locator("#marker span")).to_have_text("$1,810")
+        expect(slider).to_be_focused()
+        page.locator("#revert").click()
+        expect(page.locator("#chance")).to_have_text("60.9%")
+        page.locator("#histogram").click()
         bars=page.locator(".bars")
         bars.hover()
         guide=page.locator("#guide")
