@@ -2,7 +2,7 @@
 
 Estimate the odds of reaching a sales target, find the deal that matters most and test what happens if it slips.
 
-**[Open the forecast](https://ugur10.github.io/sales-forecasting-studio/)** · [Previous offline release](https://github.com/ugur10/sales-forecasting-studio/releases/download/offline-1.0.0/Sales-Forecasting-Studio.zip) · [Mobile view](docs/mobile.png) · [Sample report](docs/sales-report.pdf) · [Model notes](docs/model.md)
+**[Open the forecast](https://ugur10.github.io/sales-forecasting-studio/)** · [Download for offline use](https://github.com/ugur10/sales-forecasting-studio/releases/download/offline-1.1.0/Sales-Forecasting-Studio.zip) · [Mobile view](docs/mobile.png) · [Sample report](docs/sales-report.pdf) · [Model notes](docs/model.md)
 
 Calculations and imports run in your browser. For offline use, extract the ZIP and open `Sales-Forecasting-Studio.html`. Each version saves your work separately.
 
