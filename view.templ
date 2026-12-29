@@ -7,7 +7,14 @@ templ answer(o result) {
         } else {
             <div class="summary" aria-live="polite">
                 <div class="label">Chance of reaching { o.Target }</div>
-                <strong id="chance">{ o.Odds }</strong>
+                <div class="dial">
+                    <svg aria-hidden="true" viewBox="-115 -108 230 135" fill="none">
+                      <path d="M-102 17A103.4 103.4 0 1 1 102 17" stroke="#8e9cbc" stroke-width="6" stroke-dasharray="1.1 6.15"/>
+                      <path d="M-88 15A89.27 89.27 0 1 1 88 15" stroke="#2f3857" stroke-width="11" stroke-linecap="round"/>
+                      <path id="sweep" pathLength="100" d="M-88 15A89.27 89.27 0 1 1 88 15" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 100"/>
+                    </svg>
+                    <strong id="chance">{ o.Odds }</strong>
+                </div>
                 <p class="gap">Expected sales · { o.Gap }</p>
                 <dl>
                     <div><dt>Expected sales</dt><dd id="mean">{ o.Mean }</dd></div>
@@ -17,13 +24,14 @@ templ answer(o result) {
             </div>
             <div class="distribution">
                 <div class="line"><h2>Sales outcomes</h2><span>20,000 simulations</span></div>
-                <div class="legend"><span>Below target</span><span>Target met</span></div>
+                <div class="legend"><span>Below target</span><span>Target met</span><span class="pick">Select a bar to set the target</span></div>
                 <div class="bars" role="group" aria-label="Simulated sales from lowest to highest">
                     for _,b:=range o.Bars {
-                        <div class="bar" tabindex="0" aria-label={ b.Label } data-tip={ b.Label }>
+                        <div class="bar" tabindex="0" role="button" aria-keyshortcuts="Enter Space" aria-label={ b.Label } data-tip={ b.Label }>
                             <b data-height={ b.Hit }></b><b data-height={ b.Miss }></b>
                         </div>
                     }
+                    <div id="guide" aria-hidden="true" hidden></div>
                     <div id="marker" aria-hidden="true"><span>{ o.Target }</span></div>
                 </div>
                 <div class="axis"><span>$0</span><span>{ o.Gross }</span></div>
@@ -104,7 +112,7 @@ templ page() {
                 </form>
                 <details><summary>How the forecast works</summary>
                     <p>Ungrouped deals win or lose independently in 20,000 repeatable simulations. The chance shown counts runs that meet or beat your target. Expected revenue is the sum of each amount times its win probability.</p>
-                    <p>Bars group outcomes by revenue. Height shows frequency. Focus a bar for its range and share. The loss test removes a deal or a linked group, then recalculates your forecast. To reverse it, choose Undo.</p>
+                    <p>Bars group outcomes by revenue. Height shows frequency. Focus a bar for its range and share. Press Enter to test the midpoint, or click a position on the chart to set a target. The loss test removes a deal or a linked group, then recalculates your forecast. To reverse it, choose Undo.</p>
                     <p>Use whole US dollars. A close date filter excludes undated and later deals. Win chances are your estimates. Deals with the same risk group share a random draw. Equal probabilities move together. If probabilities differ, the lower-probability deal can only win when the higher one wins. The minimum includes only certain wins. The maximum includes every deal above 0%.</p>
                 </details>
                 <div id="reportnote">20,000 simulations · USD · Worst and best cases reflect entered probabilities. Shared risk groups use one common draw. Results depend on the supplied win estimates.</div>

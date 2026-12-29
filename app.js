@@ -86,6 +86,57 @@ function refresh(record=true) {
     },7000)
   },180)
 }
+let keyboardBar
+function chartControls(){
+  const chance=amount($('#chance').textContent)
+  const arc=$('#sweep')
+  arc.setAttribute('stroke-dasharray',chance+' 100')
+  arc.style.visibility=chance?'visible':'hidden'
+  const bars=$('.bars')
+  const guide=$('#guide')
+  const gross=amount($('#gross').textContent)
+  const items=Array.from(bars.querySelectorAll('.bar'))
+  const picking=()=>!$('#answer').hasAttribute('aria-busy')
+  const at=e=>{
+    const box=bars.getBoundingClientRect()
+    return chartTarget((Math.floor(e.clientX)-box.left)/box.width,gross)
+  }
+  function show(target){
+    if(!picking())return
+    guide.hidden=false
+    guide.style.left=100*target/gross+'%'
+    guide.dataset.value=usd(target)
+    guide.className=target/gross<.25?'left':target/gross>.75?'right':''
+  }
+  function use(target){
+    if(!picking()||Number(last.target)===target)return
+    guide.hidden=true
+    form.elements.target.value=String(target)
+    refresh()
+  }
+  bars.onpointermove=e=>show(at(e))
+  bars.onpointerleave=()=>{guide.hidden=true}
+  bars.onclick=e=>{if(e.detail)use(at(e))}
+  items.forEach((bar,index)=>{
+    const mid=chartTarget((index+.5)/items.length,gross)
+    bar.setAttribute('aria-label',bar.dataset.tip+' · Set target to '+usd(mid))
+    bar.onfocus=()=>show(mid)
+    bar.onblur=()=>{guide.hidden=true}
+    bar.onkeydown=e=>{
+      if(e.key==='Enter'||e.key===' '){
+        e.preventDefault()
+        if(picking()&&!e.repeat&&mid!==Number(last.target)){
+          keyboardBar=index
+          use(mid)
+        }
+      }
+    }
+  })
+  if(keyboardBar!==undefined){
+    if(document.activeElement===document.body||bars.contains(document.activeElement))items[keyboardBar]?.focus({preventScroll:true})
+    keyboardBar=undefined
+  }
+}
 function ready() {
   if($('#answer').dataset.revision!==String(revision))return
   $('#report').disabled=!$('#chance')
@@ -100,6 +151,7 @@ function ready() {
   clearTimeout(failure)
   $('#answer').removeAttribute('aria-busy')
   $('#notice').textContent=''
+  if(mark)chartControls()
   compare()
   briefing()
 }

@@ -196,3 +196,157 @@ dl{border-color:#ffffff32;margin-top:0}.summary dt{color:#c2d4d5}.summary dd{col
 #analysis progress{width:100%;accent-color:#147b71;height:13px}
 #analysis button.strip:hover{background:#eef4f5}
 @media print{#analysis{break-before:page;padding:0;border:none}#analysis button.strip{display:grid!important}}
+
+/* Interactive forecast. The print report uses a light canvas. */
+.dial svg,.legend .pick,#guide{display:none}
+@media screen{
+:root{color-scheme:dark;--ink:#f5f6ff;--dim:#a7b4ce;--rule:#293551;--paper:#0a1020;--panel:#111a30;--sea:#68e5ca;--blue:#64e8ca;--pale:#938afa}
+body{font-family:'Inter Tight',sans-serif;letter-spacing:.005em;background:var(--paper)}
+nav,main{width:min(1190px,92%)}
+nav{height:69px;border-color:var(--rule);gap:12px}
+.brand,h1,h2,.toolbar h2,.dial #chance,dialog h2,#analysis h2,.bands b,dd{font-family:'Space Grotesk',sans-serif;font-weight:600}
+.brand{letter-spacing:-1px}
+.brand i{transform:skewX(-13deg);background:linear-gradient(100deg,#938afa 40%,#65edce 70%)}
+button,input,textarea,#body button:not(.primary),button.export{border-color:#34425e;background:#17233c}
+button:not(.primary){color:var(--ink)}
+button:hover:not(:disabled),.deal input:hover,.deal input:focus,#body button:hover:not(:disabled){color:white;background:#273556;border-color:#4a5d84}
+button.primary,.quick #bring{background:var(--sea);color:#101a2b;border-color:transparent}
+button.primary:hover:not(:disabled),.quick #bring:hover{background:#9bf5de;color:#09111e}
+button.export{color:var(--sea);border:1px solid #3e7973;background:transparent}
+:focus-visible{outline-color:#67e6d2}
+h1{letter-spacing:-.065em;font-size:clamp(34px,4.4vw,54px)}
+.intro{margin:30px 0 20px}
+.intro label{width:194px}
+.intro input{font-family:'Space Grotesk';font-weight:500}
+#state{display:inline-flex;align-items:center;gap:7px;font-size:13px}
+#state:before{content:"";display:inline-block;width:7px;height:7px;background:var(--sea);border-radius:50%}
+.quick{padding:0 0 16px;border:0}
+.quick #revert{background:#343256;color:#e2dcff}
+#answer,.distribution,.deal,dialog,.risks,#rowhint,.empty{background:var(--panel)}
+#answer{border-color:var(--rule);border-radius:18px}
+.summary{background:#16203a;display:flex;flex-direction:column;align-items:stretch;justify-content:center;padding:25px 28px}
+.summary:before{display:none}
+.summary .label{font-weight:550;font-size:16px;color:var(--ink);text-align:center}
+.dial{color:var(--sea);margin:13px auto 6px;position:relative;width:min(245px,100%)}
+.dial svg{display:block;width:100%}
+.dial #chance{font-size:clamp(33px,3.9vw,53px);letter-spacing:-.075em;margin:0;position:absolute;bottom:6%;width:100%;text-align:center;color:var(--ink)}
+.summary .gap{text-align:center;color:#bac5e1;margin:0 0 17px;font-size:14px}
+.summary dt,.summary dd{font-weight:500}
+.summary dt{color:#b0bdd9}
+.summary dl{border-color:#364361;padding-top:11px}
+.summary dd{letter-spacing:-.03em}
+.distribution{display:flex;flex-direction:column;justify-content:space-between;padding:25px 32px;gap:6px}
+.distribution h2{font-size:23px}
+.line span{font-size:13px}
+.legend{margin:1px 0 29px}
+.legend span:before{border-radius:50%}
+.legend .pick{display:block;margin-left:auto;color:#bdc9e3;font-size:12px}
+.legend .pick:before{display:none}
+.bars{cursor:crosshair;gap:5px;height:166px;background:repeating-linear-gradient(to top,#52648754 0 1px,transparent 1px 25%);border-color:#51607b}
+.bar b{border-radius:4px 4px 0 0;background:linear-gradient(#76efd1,#43baa8)}
+.bar b+b{background:linear-gradient(#a69dff,#7065d7)}
+.bar:hover b,.bar:focus b{filter:brightness(1.25)}
+#marker{border-color:#e6ebff}
+#marker span{color:white;background:#3b4867}
+#guide:not([hidden]){position:absolute;display:block;top:0;bottom:0;pointer-events:none;border-left:1px solid white;z-index:4}
+#guide:before{content:attr(data-value);position:absolute;bottom:100%;transform:translateX(-50%);background:white;color:#0a1124;white-space:nowrap;border-radius:5px;padding:3px 8px;font-weight:600;font-size:13px}
+#guide.left:before{transform:none}
+#guide.right:before{transform:translateX(-100%)}
+.bars:has(#guide:not([hidden])) #marker span{visibility:hidden}
+.bar:hover:after,.bar:focus:after{bottom:calc(100% + 37px);background:#243452;color:white;box-shadow:0 3px 14px #0006}
+.axis{margin:0 0 7px}
+.bands{padding-top:14px}
+.bands b{font-size:17px;font-weight:500;letter-spacing:-.035em;margin-top:3px}
+.insight{background:#153439;color:#dcfaf4;padding:14px 28px;font-size:15px}
+.insight strong{color:#83f0d4}
+.insight button{background:none;border:1px solid #43847e;color:#92f7dd}
+.risks summary{color:#c4cee8;font-weight:500}
+.risks .riskline,#compare td{border-color:var(--rule)}
+.toolbar{margin-top:32px}
+.toolbar h2{font-size:30px}
+.headings,#compare,.preview,#analysis .metric{background:#1b2844}
+.deal:hover,.linked .edit{background:#19263e}
+.deal .context{color:#8cc9c0}
+.deal.muted input:not(:first-child){color:#95a2be}
+dialog::backdrop{background:#030811bd}
+dialog h2{font-size:25px}
+#analysis{color:var(--ink);background:var(--panel);border-color:var(--rule)}
+#analysis label,#analysis small{color:var(--dim);font-family:inherit}
+#analysis progress{accent-color:var(--sea)}
+#analysis .advice{border-color:#978dff}
+#analysis .strip{background:transparent;color:var(--ink)}
+#analysis button.strip:hover{background:#254059}
+@media(max-width:940px){
+.summary,.distribution{padding:20px}
+.legend{gap:12px}
+.legend .pick{display:none}
+.bands b{font-size:14px}
+}
+@media(max-width:740px){
+nav{gap:4px;height:60px}
+.intro{margin:20px 0 13px}
+.intro label{width:calc(50% - 6px)}
+.quick{padding-bottom:13px}
+.summary{display:grid;grid-template-columns:40% 1fr;padding:16px;gap:10px}
+.summary .label{margin:0;font-size:15px;text-align:left}
+.summary .dial{grid-row:2;align-self:center;margin:0 auto;width:min(100%,178px)}
+.dial #chance{font-size:clamp(19px,6vw,35px);bottom:7%}
+.summary .gap{text-align:left;margin:0;font-size:13px}
+.summary dl{padding:0;align-self:center}
+.distribution{padding:15px}
+.distribution h2{font-size:17px}
+.line span{font-size:12px}
+.bars{height:110px;gap:2px}
+.bands b{font-size:12px}
+.insight{padding:14px 16px}
+.toolbar h2{font-size:24px}
+}
+@media(max-width:390px){
+.brand{font-size:15px}.brand i{width:16px}
+nav button,nav button.export{font-size:12px;padding:6px}
+.summary dt,.summary dd{font-size:11px}
+}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media print{
+  @page{size:A4;margin:11mm 13mm}
+  body{background:white;color:#17233c;font:10pt/1.32 'Inter Tight',sans-serif}
+  .intro{padding:0 0 10px;margin:0 0 12px;border-bottom:2px solid #132540}
+  .intro h1,.distribution h2,#analysis h2,.summary #chance,.bands b{font-family:'Space Grotesk',sans-serif;font-weight:600}
+  #stamp,#reportnote{font:9pt 'Inter Tight';margin:3px 0}
+  .summary,.distribution{display:inline-block;width:35%;min-height:224px;vertical-align:top;background:#eff2fa;color:var(--ink);padding:12px}
+  .distribution{background:white;width:63%;padding:10px 0 0 14px}
+  .summary #chance{color:#4b43aa;font-size:36pt;margin:4px 0}
+  .summary .label,.summary .gap,.summary dt,.summary dd,.legend,.line span{font-size:9pt}
+  .summary dt,.summary dd,.summary .gap,.summary .label{color:#1e2944}
+  .summary dl{padding-top:6px;border-color:#bbc9df}
+  .summary dl>div{padding:4px 0}
+  .distribution .bars{height:88px;gap:3px}
+  .legend{margin:6px 0 24px}
+  .bands{padding-top:5px;font-size:8pt}
+  .bands b{font-size:10pt}
+  .axis{font-size:8pt;margin:4px 0}
+  .bar:focus:after,.bar:hover:after{display:none}
+  .risks summary{list-style:none;padding:10px 0 0;font-size:12pt;letter-spacing:-.03em}
+  .insight{background:#e2f6f0;padding:9px 12px;font-size:10pt}
+  .risks p,.riskline{font-size:9pt;margin:3px 0}
+  .riskline{padding:3px 0}
+  .riskline small{display:inline}
+  #reportnote{font-size:8pt;margin-top:7px}
+  #analysis{break-before:auto;border-top:2px solid #283951;margin:14px 0 0;padding-top:10px;border-radius:0}
+  #analysis h2{font-size:14pt;margin-bottom:7px;break-after:avoid}
+  #analysis .gridlab{margin:6px 0;break-inside:avoid}
+  #analysis .metric{font-size:13pt;padding:8px 11px}
+  #analysis small{font-size:8pt}
+  #analysis p{font-size:9pt;margin:5px 0;line-height:1.3;break-inside:avoid}
+  #analysis .advice{font-weight:600}
+}
+@media print{
+  #answer{border:none;border-radius:0}
+  .risks p{max-width:none}
+  .riskline small{margin-left:6px}
+  .legend span:before{background:#a8bfca}
+  .legend span+span:before{background:#0a625d}
+  .summary .gap{overflow-wrap:normal}
+}

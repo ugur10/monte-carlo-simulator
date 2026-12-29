@@ -1,12 +1,12 @@
 # Sales Forecasting Studio
 
-Estimate your odds of hitting a sales target and see which deals put it at risk.
+How much of your forecast depends on a single deal? Explore 20,000 simulated outcomes.
 
-**[Open the forecast →](https://ugur10.github.io/sales-forecasting-studio/)** · [Offline ZIP](https://github.com/ugur10/sales-forecasting-studio/releases/download/offline-1.1.0/Sales-Forecasting-Studio.zip) · [Sample report](docs/sales-report.pdf) · [Mobile](docs/mobile.png)
+**[Open the forecast →](https://ugur10.github.io/sales-forecasting-studio/)** · [Offline ZIP](https://github.com/ugur10/sales-forecasting-studio/releases/download/offline-1.2.0/Sales-Forecasting-Studio.zip) · [Sample report](docs/sales-report.pdf) · [Mobile](docs/mobile.png)
 
 [![Forecast showing the target probability and distribution of simulated sales](docs/overview.png)](https://ugur10.github.io/sales-forecasting-studio/)
 
-In the sample pipeline, select **Test this loss** to see what happens if Meridian falls through.
+Choose a target on the chart. Then select **Test this loss** to see what happens if Meridian falls through.
 
 Save a scenario and record actual revenue to track accuracy. CSV exports include deals only.
 
