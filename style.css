@@ -416,3 +416,20 @@ nav button,nav button.export{font-size:12px;padding:6px}
 @keyframes drawLine{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes riseIn{from{opacity:0;transform:translateY(5px)}}
 @media print{.modes,.odds{display:none!important}.hist[hidden]{display:block!important}}
+
+@media screen{
+  .comparisonBand{position:absolute;inset-block:0;left:var(--from);width:var(--size);background:repeating-linear-gradient(120deg,#fbe1961c 0 1px,transparent 1px 6px),#fbe19609}
+  .tracing:not(.outside):before{position:absolute;content:"";top:0;bottom:0;left:var(--original);border-left:1px solid #ffe29bb3}
+  .tracing:not(.outside):after{position:absolute;content:"";left:var(--original);bottom:-2px;border-inline:6px solid transparent;border-bottom:8px solid #ffe29b;transform:translateX(-50%);pointer-events:none}
+  #targetOffset{color:#ffe5a8;font-weight:550;font-variant-numeric:tabular-nums}
+  #targetOffset:after{content:attr(data-difference)}
+  #targetOffset:before{content:"";display:inline-block;width:7px;height:7px;rotate:45deg;background:currentColor;margin-right:8px}
+  #targetOffset[data-side=same]{color:#b7c9d3}
+  #applyOdds{white-space:nowrap}
+  #applyOdds:not(:disabled){background:#79f4d8;color:#102435;font-weight:650}
+  #applyOdds:not(:disabled):hover{background:#c2fff1}
+  #chanceAt{font-variant-numeric:tabular-nums}
+  .oddsRead{flex-wrap:wrap}
+  .tracing:focus-within .tracker:before{box-shadow:0 0 0 6px #67fde044}
+  .tracing:has(:focus-visible){outline:2px solid #7aefdf;outline-offset:5px}
+}

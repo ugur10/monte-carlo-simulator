@@ -107,7 +107,18 @@ function drawOutcomes(gross,items,chance){
     const odds=samples[i][1]
     const summary=usd(cash)+'  ·  '+odds
     $('#chanceAt').dataset.result=summary
-    slider.setAttribute('aria-valuetext',summary)
+    const target=Number(last.target)
+    const delta=cash-target
+    const difference=delta===0?'Current target':usd(Math.abs(delta))+(delta<0?' below target':' above target')
+    const offset=$('#targetOffset')
+    offset.dataset.difference=difference
+    offset.dataset.side=delta>0?'higher':delta<0?'lower':'same'
+    slider.setAttribute('aria-valuetext',summary+' · '+difference)
+    const original=Math.min(100,100*target/gross)
+    track.style.setProperty('--from',Math.min(i,original)+'%')
+    track.style.setProperty('--size',Math.abs(i-original)+'%')
+    track.style.setProperty('--original',original+'%')
+    track.classList.toggle('outside',target>gross)
     track.style.setProperty('--x',i+'%')
     track.style.setProperty('--y',100-hits/200+'%')
     apply.disabled=!cash||cash>1e11||cash===Number(last.target)
