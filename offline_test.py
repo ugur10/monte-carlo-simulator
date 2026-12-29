@@ -24,6 +24,9 @@ with sync_playwright() as p:
         pinned = slider.input_value()
         slider.hover(position={"x":plot["width"]*.8,"y":48})
         assert pinned == slider.input_value(), "Moving to Set target must keep the chosen sample"
+        expect(page.locator("#targetOffset")).to_have_attribute("data-difference", re.compile("below target"))
+        slider.press("End")
+        expect(page.locator("#targetOffset")).to_have_attribute("data-difference","$71,000 above target")
         slider.press("Home")
         expect(page.locator("#applyOdds")).to_be_disabled()
         slider.press("ArrowRight")

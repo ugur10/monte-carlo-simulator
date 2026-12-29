@@ -51,11 +51,12 @@ templ answer(o result) {
                         <path id="mountain" fill="url(#fade)"/>
                         <path id="river" fill="none" stroke="#65efd3" vector-effect="non-scaling-stroke" stroke-width="3" stroke-linejoin="round" pathLength="1"/>
                       </svg>
+                      <div class="comparisonBand" aria-hidden="true"></div>
                       <div class="tracker"></div>
-                      <input type="range" min="0" max="100" value="50" id="oddsAt" aria-label="Preview target by percent of pipeline"/>
+                      <input type="range" min="0" max="100" value="50" id="oddsAt" aria-label="Preview target by percent of pipeline. Click, drag or use arrow keys to pin"/>
                     </div>
                     <div class="axis"><span>$0</span><span>{ o.Gross }</span></div>
-                    <div class="applyLine"><span>Click or drag to pin a target</span><button type="button" id="applyOdds">Set target</button></div>
+                    <div class="applyLine"><span id="targetOffset" title="Click or drag on the curve to pin a target"></span><button type="button" id="applyOdds">Set target</button></div>
                 </div>
                 <div class="bands"><span>Minimum <b id="floor">{ o.Floor }</b></span><span>Middle 80% <b id="range">{ o.Low } to { o.High }</b></span><span>Maximum <b id="ceiling">{ o.Ceiling }</b></span></div>
             </div>
