@@ -58,6 +58,11 @@ templ answer(o result) {
                     <div class="axis"><span>$0</span><span>{ o.Gross }</span></div>
                     <div class="applyLine"><span id="targetOffset" title="Click or drag on the curve to pin a target"></span><button type="button" id="applyOdds">Set target</button></div>
                 </div>
+                <div class="confidence" role="group" aria-label="Preview targets by minimum chance of closing">
+                    <button type="button" data-level="80">Conservative</button>
+                    <button type="button" data-level="50">Balanced</button>
+                    <button type="button" data-level="20">Stretch</button>
+                </div>
                 <div class="bands"><span>Minimum <b id="floor">{ o.Floor }</b></span><span>Middle 80% <b id="range">{ o.Low } to { o.High }</b></span><span>Maximum <b id="ceiling">{ o.Ceiling }</b></span></div>
             </div>
             <div class="insight">
