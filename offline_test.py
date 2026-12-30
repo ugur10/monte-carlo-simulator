@@ -17,6 +17,13 @@ with sync_playwright() as p:
         expect(page.locator("#studio-loading")).to_be_hidden(timeout=15000)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         expect(page.locator("#chance")).to_have_text("60.9%")
+        conservative=page.locator(".confidence button").first
+        expect(conservative).to_be_enabled()
+        conservative.press("Enter")
+        expect(page.locator("#oddsAt")).to_be_visible()
+        assert float(conservative.get_attribute("data-odds").split("%")[0]) >= 80
+        expect(page.locator("[name=target]")).to_have_value("110000")
+        page.locator("#histogram").click()
         page.locator("#survive").click()
         slider=page.locator("#oddsAt")
         plot = slider.bounding_box()

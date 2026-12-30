@@ -149,6 +149,28 @@ function drawOutcomes(gross,items,chance){
     $('.hist').hidden=on
     panel.hidden=!on
   }
+  // Use the same discrete target samples as the draggable survival curve.
+  // A jump in the distribution can skip the requested odds entirely.
+  for (const option of panel.parentElement.querySelectorAll('.confidence button')) {
+    const limit=Number(option.dataset.level)
+    const index=counts.findLastIndex((n,i)=>n>=200*limit && price(i)>0 && price(i)<=1e11)
+    const name=option.textContent.trim()
+    option.disabled=index<0
+    option.dataset.value=index<0?'No target':usd(price(index))
+    option.dataset.odds=index<0?'Below '+limit+'%':samples[index][1]+' chance'
+    option.style.setProperty('--certainty', index<0?'0%':counts[index]/200+'%')
+    option.title='Highest sampled target with at least '+limit+'% chance of reaching it'
+    option.setAttribute('aria-label',[name,option.dataset.value,option.dataset.odds].join(' · '))
+    option.onclick=()=>{
+      if(index<0 || $('#answer').hasAttribute('aria-busy'))return
+      pinned=true
+      slider.value=index
+      selectSample()
+      mode(true)
+      slider.focus({preventScroll:true})
+      track.scrollIntoView({block:'nearest'})
+    }
+  }
   mode(oddsMode)
   if(refocusOdds && oddsMode && (document.activeElement===document.body || document.activeElement===apply)){
     slider.focus({preventScroll:true})

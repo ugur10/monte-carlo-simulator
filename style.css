@@ -433,3 +433,24 @@ nav button,nav button.export{font-size:12px;padding:6px}
   .tracing:focus-within .tracker:before{box-shadow:0 0 0 6px #67fde044}
   .tracing:has(:focus-visible){outline:2px solid #7aefdf;outline-offset:5px}
 }
+
+/* The three rulers express the actual share of outcomes reaching each target. */
+.confidence{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;order:3;margin-top:4px}
+.confidence button{
+  --hue:#6ee9cb; min-width:0;text-align:left;display:flex;flex-direction:column;align-items:start;
+  justify-content:space-between;gap:5px;color:var(--dim);font-size:13px;font-weight:500;line-height:1.2;
+  border:1px solid #34445e;border-radius:9px;padding:12px 12px 14px;
+  background:linear-gradient(90deg,var(--hue) var(--certainty),#34415b var(--certainty)) bottom/100% 3px no-repeat,#132137;
+  white-space:normal;overflow-wrap:anywhere;
+}
+.confidence button:nth-child(2){--hue:#80c6ff}
+.confidence button:last-child{--hue:#ba9eff}
+.confidence button:before{order:1;content:attr(data-value);color:#fff;font-size:clamp(16px,3.3cqw,26px);letter-spacing:-.03em;font-weight:600}
+.confidence button:after{order:2;content:attr(data-odds);color:var(--hue);font-size:13px}
+.confidence button:enabled:is(:focus-visible,:hover){background-color:#243650;border-color:var(--hue)}
+@container(max-width:480px){
+  .confidence{grid-template-columns:1fr;gap:6px}
+  .confidence button{display:grid;grid-template-columns:1fr 1fr;gap:3px 6px;padding:8px 12px 10px}
+  .confidence button:before{grid-row:1/3;grid-column:2;align-self:center;justify-self:end}
+}
+@media print{.confidence{display:none}}
