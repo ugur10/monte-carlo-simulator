@@ -449,6 +449,10 @@ function metrics(){
 }
 function showMovements(box, data) {
   const changes = movements(data, last)
+  if (!changes) {
+    note('Deal comparison unavailable for this number format. Enter decimal win probabilities.', box)
+    return
+  }
   if (!changes.length) {
     note('No change in expected revenue by deal. Target odds can still change.', box)
     return
@@ -465,6 +469,8 @@ function showMovements(box, data) {
   const label=document.createElement('summary')
   label.textContent='Show '+(changes.length-5)+' more'
   more.append(label)
+  const total=changes.reduce((sum,x)=>sum+x.delta,0)
+  note((Math.abs(total)<.005?'$0':(total>0?'+':'−')+dollars(Math.abs(total)))+' net change before whole-dollar rounding',plot)
   changes.forEach(({name,prior,current,delta,reason},i)=>{
     const row=document.createElement('div')
     row.className='shift '+(delta<0?'fall':'rise')
@@ -491,7 +497,7 @@ function compare(){
     const m=metrics()
     const diff=amount(m.Expected)-amount(baseline.metrics.Expected)
     showMovements(box,baseline.data)
-    note((diff>0?'+':diff<0?'−':'')+usd(Math.abs(diff))+' expected revenue vs '+baseline.title,box)
+    note((diff>0?'+':diff<0?'−':'')+usd(Math.abs(diff))+' vs '+baseline.title+' · difference between rounded forecasts',box)
     const table=document.createElement('table')
     box.append(table)
     for(const [key,a,b] of [['Metric',baseline.title,'Current'],...Object.keys(m).map(k=>[k,baseline.metrics[k],m[k]])]){

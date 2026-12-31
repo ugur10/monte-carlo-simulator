@@ -42,3 +42,4 @@ const now = { until:'2028-03-30', deals:[
   {name:'B',amount:100,odds:10,close:'2028-04-01'},
   {name:'C',amount:30,odds:100,close:'2028-01-15'} ] }
 assert.deepEqual(model.movements(baseline, now).map(x=>[x.name,x.delta]),[['A',-130],['C',30],['B',-10]])
+assert.equal(model.movements({deals:[{name:'A',amount:100,odds:'5_0'}]}, {deals:[{name:'A',amount:100,odds:'50'}]}).length,0)

@@ -210,7 +210,10 @@ function movements(before, after) {
       else if (data.until && (!d.close || d.close > data.until)) state.reasons.add("Outside cutoff");
       else {
         state.active++;
-        state.total += Number(d.amount) * Number(d.odds) / 100;
+        const odds = Number(String(d.odds).replaceAll("_", ""));
+        const value = Number(d.amount) * odds / 100;
+        if (!Number.isFinite(value)) return null;
+        state.total += value;
       }
     }
   }
