@@ -447,6 +447,41 @@ function amount(s){return Number(s.replace(/[^0-9.]/g,''))}
 function metrics(){
   return {Target:usd(Number(last.target)),'Close by':last.until||'All dates',Probability:$('#chance').textContent,Expected:$('#mean').textContent,Median:$('#median').textContent,'Middle 80%':$('#range').textContent,Worst:$('#floor').textContent,Best:$('#ceiling').textContent}
 }
+function showMovements(box, data) {
+  const changes = movements(data, last)
+  if (!changes.length) {
+    note('No change in expected revenue by deal. Target odds can still change.', box)
+    return
+  }
+  const plot = document.createElement('section')
+  plot.className='shifts'
+  const heading=document.createElement('h3')
+  heading.textContent='What moved the forecast'
+  plot.append(heading)
+  note('Change in expected revenue by name. Linked deals retain their individual values. Renames appear as a removal and an addition.',plot)
+  const peak=Math.abs(changes[0].delta)
+  const dollars = n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2})
+  const more=document.createElement('details')
+  const label=document.createElement('summary')
+  label.textContent='Show '+(changes.length-5)+' more'
+  more.append(label)
+  changes.forEach(({name,prior,current,delta,reason},i)=>{
+    const row=document.createElement('div')
+    row.className='shift '+(delta<0?'fall':'rise')
+    const title=document.createElement('b'), meta=document.createElement('small')
+    title.textContent=name
+    meta.textContent=reason+' · '+dollars(prior?.total||0)+' → '+dollars(current?.total||0)
+    title.append(meta)
+    const track=document.createElement('i'), change=document.createElement('strong')
+    track.setAttribute('aria-hidden','true')
+    track.style.setProperty('--size',Math.abs(delta)/peak*50+'%')
+    change.textContent=(delta<0?'−':'+')+(Math.abs(delta)<0.01?'<$0.01':dollars(Math.abs(delta)))
+    row.append(title,track,change)
+    ;(i<5?plot:more).append(row)
+  })
+  if(changes.length>5)plot.append(more)
+  box.append(plot)
+}
 function compare(){
   const box=$('#compare')
   box.hidden=!baseline||!$('#chance')
@@ -455,6 +490,7 @@ function compare(){
   if(baseline.metrics){
     const m=metrics()
     const diff=amount(m.Expected)-amount(baseline.metrics.Expected)
+    showMovements(box,baseline.data)
     note((diff>0?'+':diff<0?'−':'')+usd(Math.abs(diff))+' expected revenue vs '+baseline.title,box)
     const table=document.createElement('table')
     box.append(table)

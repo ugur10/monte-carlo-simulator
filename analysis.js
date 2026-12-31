@@ -194,3 +194,39 @@ function chartTarget(fraction, gross) {
   );
 }
 if (typeof module !== "undefined") module.exports.chartTarget = chartTarget;
+
+// Expected revenue is additive even for linked deals. Track inclusion separately
+// from zero odds so a lost deal and a moved cutoff stay distinguishable.
+function movements(before, after) {
+  const byName = new Map();
+  for (const [key, data] of [["prior", before], ["current", after]]) {
+    for (const d of data.deals) {
+      const name = d.name.trim();
+      if (!byName.has(name)) byName.set(name, {name});
+      const row = byName.get(name);
+      const state = row[key] ??= { total:0, count:0, active:0, reasons:new Set() };
+      state.count++;
+      if (d.include === "no") state.reasons.add("Excluded");
+      else if (data.until && (!d.close || d.close > data.until)) state.reasons.add("Outside cutoff");
+      else {
+        state.active++;
+        state.total += Number(d.amount) * Number(d.odds) / 100;
+      }
+    }
+  }
+  const result = [];
+  for (const row of byName.values()) {
+    const {prior, current} = row;
+    const delta = (current?.total || 0) - (prior?.total || 0);
+    if (Math.abs(delta) < 0.000001) continue;
+    let reason = "Revised";
+    if (!prior) reason = "Added";
+    else if (!current) reason = "Removed";
+    else if (!current.active) reason = [...current.reasons].join(" / ");
+    else if (!prior.active) reason = "Included";
+    if (prior?.count > 1 || current?.count > 1) reason += " · grouped by name";
+    result.push({...row, delta, reason});
+  }
+  return result.sort((a,b) => Math.abs(b.delta) - Math.abs(a.delta));
+}
+if (typeof module !== "undefined") module.exports.movements = movements;
