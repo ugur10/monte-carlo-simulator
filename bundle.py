@@ -19,8 +19,8 @@ LOADING_CSS = """
 body[data-starting] > :not(#studio-loading) { display:none !important }
 #studio-loading {
   position:fixed; inset:0; z-index:9999; display:grid; align-content:center;
-  justify-items:center; padding:2rem; text-align:center; background:#faf9f5;
-  color:#282924; font:1.1rem/1.5 system-ui,sans-serif;
+  justify-items:center; padding:2rem; text-align:center; background:#0b1020;
+  color:#89f4df; font:1.1rem/1.5 system-ui,sans-serif;
 }
 #studio-loading[hidden] { display:none }
 #studio-loading p { max-width:42ch; color:inherit; font:inherit; }
@@ -33,7 +33,7 @@ BOOT = """
   "use strict";
   const status = document.getElementById("studio-loading");
   const fail = error => {
-    console.error(JSON.stringify({version:"1.5.0",operation:"start",code:"CALCULATOR_UNAVAILABLE"}));
+    console.error(JSON.stringify({version:"1.6.0",operation:"start",code:"CALCULATOR_UNAVAILABLE"}));
     document.body.setAttribute("data-starting", "");
     status.hidden = false;
     status.setAttribute("role", "alert");

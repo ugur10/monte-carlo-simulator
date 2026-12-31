@@ -66,7 +66,12 @@ func forecast(f url.Values) result {
 		}
 	}
 	ds := []deal{}
+	// Assign a random stream before filtering so excluding a namesake cannot
+	// change any remaining deal's draws.
+	seen := map[string]uint64{}
+	serials := []uint64{}
 	for i, name := range f["name"] {
+		seen[name]++
 		if f["include"][i] == "no" {
 			continue
 		}
@@ -86,12 +91,13 @@ func forecast(f url.Values) result {
 		if i < len(f["group"]) {
 			group = strings.TrimSpace(f["group"][i])
 		}
+		serials = append(serials, 96+seen[name])
 		ds = append(ds, deal{name, a, p / 100, group})
 	}
 	if len(ds) == 0 {
 		return invalid("No deals in this forecast. Add a deal, include a row or clear the date filter.")
 	}
-	return simulate(ds, target)
+	return simulateStreams(ds, target, serials)
 }
 func pct(n int) string {
 	if n > 0 && n < 10 {
@@ -119,7 +125,7 @@ func survival(sorted []int64, gross int64) []int {
 	return counts
 }
 
-func simulate(ds []deal, target int64) result {
+func simulateStreams(ds []deal, target int64, serials []uint64) result {
 	var gross int64
 	var mean float64
 	for _, d := range ds {
@@ -136,13 +142,7 @@ func simulate(ds []deal, target int64) result {
 		for _, r := range d.name {
 			seed = seed*131 + uint64(r)
 		}
-		serial := uint64(97)
-		for j := 0; j < i; j++ {
-			if ds[j].name == d.name {
-				serial++
-			}
-		}
-		streams[i] = rand.New(rand.NewPCG(seed, serial))
+		streams[i] = rand.New(rand.NewPCG(seed, serials[i]))
 	}
 	// A shared uniform draw represents a common approval threshold.
 	// Marginal win probabilities stay unchanged even when risks are linked.

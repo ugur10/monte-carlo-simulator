@@ -11,8 +11,11 @@ templ answer(o result) {
                     <svg aria-hidden="true" viewBox="-115 -108 230 135" fill="none">
                       <path d="M-102 17A103.4 103.4 0 1 1 102 17" stroke="#8e9cbc" stroke-width="6" stroke-dasharray="1.1 6.15"/>
                       <path d="M-88 15A89.27 89.27 0 1 1 88 15" stroke="#2f3857" stroke-width="11" stroke-linecap="round"/>
-                      <path id="sweep" pathLength="100" d="M-88 15A89.27 89.27 0 1 1 88 15" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 100"/>
+                      <defs><linearGradient id="gauge-ink"><stop stop-color="#459cff"/><stop offset=".56" stop-color="#68efd5"/><stop offset="1" stop-color="#bdffaf"/></linearGradient></defs>
+                      <path id="sweep" pathLength="100" d="M-88 15A89.27 89.27 0 1 1 88 15" stroke="url(#gauge-ink)" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 100"/>
+                      <path id="lost-arc" pathLength="100" d="M-88 15A89.27 89.27 0 1 1 88 15" stroke="#ffaa86" stroke-width="11" stroke-linecap="round"/>
                     </svg>
+                    <span id="preview-loss" aria-hidden="true"></span>
                     <strong id="chance">{ o.Odds }</strong>
                 </div>
                 <p class="gap">Expected sales · { o.Gap }</p>
@@ -27,6 +30,7 @@ templ answer(o result) {
                    <div class="modes" role="group" aria-label="Chart view">
                      <button type="button" id="histogram" aria-pressed="true">Distribution</button>
                      <button type="button" id="survive" aria-pressed="false">Target odds</button>
+                     <button type="button" id="downside" aria-pressed="false">Deal risk</button>
                    </div></div>
                 <div class="hist">
 
@@ -40,7 +44,7 @@ templ answer(o result) {
                     <div id="guide" aria-hidden="true" hidden></div>
                     <div id="marker" aria-hidden="true"><span>{ o.Target }</span></div>
                 </div>
-                <div class="axis"><span>$0</span><span>{ o.Gross }</span></div>
+                <div class="axis"><span>$0</span><span class="midpoint"></span><span>{ o.Gross }</span></div>
                 </div>
                 <div class="odds" data-curve={ o.Curve } hidden>
                     <div class="oddsRead"><span>Target preview</span><output id="chanceAt"></output></div>
@@ -55,9 +59,35 @@ templ answer(o result) {
                       <div class="tracker"></div>
                       <input type="range" min="0" max="100" value="50" id="oddsAt" aria-label="Preview target by percent of pipeline. Click, drag or use arrow keys to pin"/>
                     </div>
-                    <div class="axis"><span>$0</span><span>{ o.Gross }</span></div>
+                    <div class="axis"><span>$0</span><span class="midpoint"></span><span>{ o.Gross }</span></div>
                     <div class="applyLine"><span id="targetOffset" title="Click or drag on the curve to pin a target"></span><button type="button" id="applyOdds">Set target</button></div>
                 </div>
+                <section class="losses" hidden aria-label="Loss scenarios">
+                    <div class="loss-key"><span><i></i>Odds after loss</span><span><i></i>Chance lost</span><span>Current { o.Odds }</span></div>
+                    if len(o.Risks)>1 {
+                        <p>Select a row to exclude that deal or group. Undo restores it.</p>
+                    } else {
+                        <p>This loss would leave no deals to forecast.</p>
+                    }
+                    <div class="loss-body">
+                        for _,r := range o.Risks {
+                            <button type="button" class="loss-test" disabled?={ len(o.Risks)==1 } data-members={ r.Indices } data-after={ r.Loss }>
+                                <span class="loss-name">{ r.Name }
+                                    <small>{ r.Amount }
+                                        if r.Size > 1 {
+                                            <span> · Linked</span>
+                                        }
+                                    </small>
+                                </span>
+                                <span class="loss-track" aria-hidden="true"><i></i></span>
+                                <span class="loss-number"><span class="sr-loss">Odds after loss </span>{ r.Loss }<small>{ r.Exposure } pt drop</small></span>
+                                if len(o.Risks)>1 {
+                                    <span aria-hidden="true">→</span>
+                                }
+                            </button>
+                        }
+                    </div>
+                </section>
                 <div class="confidence" role="group" aria-label="Preview targets by minimum chance of closing">
                     <button type="button" data-level="80">Conservative</button>
                     <button type="button" data-level="50">Balanced</button>
@@ -70,7 +100,9 @@ templ answer(o result) {
                     <div>{ o.Status }</div>
                 } else if len(o.Risks)>0 && o.Risks[0].impact>0 {
                     <div>Without <strong>{ o.Risks[0].Name }</strong>, your chance of reaching the target falls to <strong>{ o.Risks[0].Loss }</strong>.</div>
-                    <button id="stress" type="button" data-members={ o.Risks[0].Indices }>Test this loss</button>
+                    if len(o.Risks)>1 {
+                        <button id="stress" type="button" data-members={ o.Risks[0].Indices }>Test this loss</button>
+                    }
                 } else {
                     <div>Expected sales are { o.Gap }. No single loss changed the result in these runs.</div>
                 }
@@ -140,7 +172,7 @@ templ page() {
                 </form>
                 <details><summary>How the forecast works</summary>
                     <p>Ungrouped deals win or lose independently in 20,000 repeatable simulations. The chance shown counts runs that meet or beat your target. Expected revenue is the sum of each amount times its win probability.</p>
-                    <p>The target odds curve samples 101 evenly spaced targets from zero to the full pipeline. Each point counts simulated results at or above the selected dollar amount. Bars group outcomes by revenue. Height shows frequency. Focus a bar for its range and share. Press Enter to test the midpoint, or click a position on the chart to set a target. The loss test removes a deal or a linked group, then recalculates your forecast. To reverse it, choose Undo.</p>
+                    <p>The target odds curve samples 101 evenly spaced targets from zero to the full pipeline. Each point counts simulated results at or above the selected dollar amount. Bars group outcomes by revenue. Height shows frequency. Focus a bar for its range and share. Press Enter to test the midpoint, or click a position on the chart to set a target. In Deal risk, hover or focus a row to preview the odds of hitting your target without that deal. Select the row to test the loss. The loss test removes a deal or a linked group, then recalculates your forecast. To reverse it, choose Undo.</p>
                     <p>Use whole US dollars. A close date filter excludes undated and later deals. Win chances are your estimates. Deals with the same risk group share a random draw. Equal probabilities move together. If probabilities differ, the lower-probability deal can only win when the higher one wins. The minimum includes only certain wins. The maximum includes every deal above 0%.</p>
                 </details>
                 <div id="reportnote">20,000 simulations · USD · Worst and best cases reflect entered probabilities. Shared risk groups use one common draw. Results depend on the supplied win estimates.</div>
