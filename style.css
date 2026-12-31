@@ -511,7 +511,7 @@ nav button,nav button.export{font-size:12px;padding:6px}
     .modes{width:100%}
     .modes button{flex:1;padding:5px 6px}
     .loss-test{grid-template-columns:30% 1fr 26%;gap:8px;font-size:13px}
-    .loss-test>span:last-child{display:none}
+    .loss-test>span[aria-hidden=true]:last-child{display:none}
     .loss-test small,.loss-key{font-size:11px}
     .loss-key{gap:9px}
     .loss-key span:last-child{margin-left:0}

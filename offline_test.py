@@ -96,6 +96,8 @@ with sync_playwright() as p:
         page.get_by_text("Replace pipeline",exact=True).click()
         expect(page.locator(".loss-test")).to_have_count(1)
         expect(page.locator(".loss-test")).to_be_disabled()
+        page.locator("#downside").click()
+        expect(page.locator(".loss-number")).to_be_visible()
         expect(page.locator("#mean")).to_have_text("$5,000")
         expect(page.locator("#included")).to_contain_text("$22,000 excluded")
         page.reload()
