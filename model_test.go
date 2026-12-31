@@ -106,3 +106,23 @@ func TestPreviewTie(t *testing.T) {
 		t.Errorf("preview %s differs from applied forecast", got)
 	}
 }
+
+func TestRepeatedDealNamesKeepLossPreview(t *testing.T) {
+	f := url.Values{"target": {"10000"}, "name": {"Sample", "Sample"}, "amount": {"1000", "10000"}, "odds": {"50", "50"}, "close": {"", ""}, "include": {"yes", "yes"}}
+	before := forecast(f)
+	f["include"][0] = "no"
+	after := forecast(f)
+	if before.Risks[1].Indices != "0" || before.Risks[1].Loss != after.Odds {
+		t.Fatalf("expected preview %s, applied %s", before.Risks[1].Loss, after.Odds)
+	}
+}
+
+func simulate(ds []deal, target int64) result {
+	serials := make([]uint64, len(ds))
+	seen := map[string]uint64{}
+	for i, d := range ds {
+		seen[d.name]++
+		serials[i] = 96 + seen[d.name]
+	}
+	return simulateStreams(ds, target, serials)
+}

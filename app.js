@@ -158,7 +158,9 @@ function drawOutcomes(gross,items,chance){
       $('#preview-loss').dataset.value=row.dataset.after
       card.classList.add('previewing')
     }
-    row.onfocus=row.onpointerenter=preview
+    // A refreshed table can slide under a stationary pointer after a loss.
+    row.onfocus=preview
+    row.onpointermove=e=>{if(e.pointerType!=='touch')preview()}
     row.onblur=row.onpointerleave=clearPreview
   }
   for(const node of document.querySelectorAll('.midpoint'))node.dataset.value = gross%2 ? '' : usd(gross/2)
@@ -341,6 +343,7 @@ form.addEventListener('click',e=>{
     if(row){row.querySelector('[name=include]').value='no';row.querySelector('[type=checkbox]').checked=false}
   }
   refresh()
+  if(e.detail===0)$('#revert').focus()
 })
 form.oninput=e=>{
   if(e.target.id==='oddsAt')return

@@ -64,10 +64,14 @@ templ answer(o result) {
                 </div>
                 <section class="losses" hidden aria-label="Loss scenarios">
                     <div class="loss-key"><span><i></i>Odds after loss</span><span><i></i>Chance lost</span><span>Current { o.Odds }</span></div>
-                    <p>Select a row to exclude that deal or group. Undo restores it.</p>
+                    if len(o.Risks)>1 {
+                        <p>Select a row to exclude that deal or group. Undo restores it.</p>
+                    } else {
+                        <p>This loss would leave no deals to forecast.</p>
+                    }
                     <div class="loss-body">
                         for _,r := range o.Risks {
-                            <button type="button" class="loss-test" data-members={ r.Indices } data-after={ r.Loss }>
+                            <button type="button" class="loss-test" disabled?={ len(o.Risks)==1 } data-members={ r.Indices } data-after={ r.Loss }>
                                 <span class="loss-name">{ r.Name }
                                     <small>{ r.Amount }
                                         if r.Size > 1 {
@@ -77,7 +81,9 @@ templ answer(o result) {
                                 </span>
                                 <span class="loss-track" aria-hidden="true"><i></i></span>
                                 <span class="loss-number"><span class="sr-loss">Odds after loss </span>{ r.Loss }<small>{ r.Exposure } pt drop</small></span>
-                                <span aria-hidden="true">→</span>
+                                if len(o.Risks)>1 {
+                                    <span aria-hidden="true">→</span>
+                                }
                             </button>
                         }
                     </div>
@@ -94,7 +100,9 @@ templ answer(o result) {
                     <div>{ o.Status }</div>
                 } else if len(o.Risks)>0 && o.Risks[0].impact>0 {
                     <div>Without <strong>{ o.Risks[0].Name }</strong>, your chance of reaching the target falls to <strong>{ o.Risks[0].Loss }</strong>.</div>
-                    <button id="stress" type="button" data-members={ o.Risks[0].Indices }>Test this loss</button>
+                    if len(o.Risks)>1 {
+                        <button id="stress" type="button" data-members={ o.Risks[0].Indices }>Test this loss</button>
+                    }
                 } else {
                     <div>Expected sales are { o.Gap }. No single loss changed the result in these runs.</div>
                 }
