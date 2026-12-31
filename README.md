@@ -2,14 +2,14 @@
 
 Test a quarterly target against 20,000 simulated outcomes, then compare the forecast with actual sales.
 
-**[Run a forecast →](https://ugur10.github.io/sales-forecasting-studio/)** · [Offline ZIP](https://github.com/ugur10/sales-forecasting-studio/releases/download/offline-1.5.0/Sales-Forecasting-Studio.zip)
+**[Run a forecast →](https://ugur10.github.io/sales-forecasting-studio/)** · [Offline ZIP](https://github.com/ugur10/sales-forecasting-studio/releases/download/offline-1.6.0/Sales-Forecasting-Studio.zip)
 
-[![Setting a higher sales target lowers the simulated chance of reaching it from 60.9% to 31.8%](docs/demo.gif)](https://ugur10.github.io/sales-forecasting-studio/)
+[![Testing a lost Meridian deal drops the odds from 60.9% to 16.0%. Undo restores the forecast.](docs/demo.gif)](https://ugur10.github.io/sales-forecasting-studio/)
 
 <details>
 <summary>Usage and local setup</summary>
 
-Choose a target under **Target odds** and test how losing Meridian affects your chances. Save a forecast before recording actual revenue. CSV exports contain deals only.
+Choose a target under **Target odds**. Open **Deal risk** to see how much each deal or linked group changes your chances. Select one to test a loss, then undo it. Save a forecast before recording actual revenue. CSV exports contain deals only.
 
 [Sample report](docs/sales-report.pdf) · [Mobile](docs/mobile.png)
 

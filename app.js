@@ -87,7 +87,7 @@ function refresh(record=true) {
   },180)
 }
 let keyboardBar
-let refocusOdds=false, oddsMode = false, previousPlot, previewIndex
+let refocusOdds=false, oddsMode = false, riskMode = false, previousPlot, previewIndex
 const motionOK=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function drawOutcomes(gross,items,chance){
@@ -142,11 +142,35 @@ function drawOutcomes(gross,items,chance){
     form.elements.target.value=String(price(Number(slider.value)))
     refresh()
   }
-  function mode(on){
+  const card=$('.summary')
+  const table=$('.losses')
+  const clearPreview=()=>card.classList.remove('previewing')
+  for (const row of table.querySelectorAll('.loss-test')){
+    const after=amount(row.dataset.after)
+    row.style.setProperty('--after',after+'%')
+    row.style.setProperty('--baseline',chance+'%')
+    const preview=()=>{
+      if($('#answer').hasAttribute('aria-busy'))return
+      const arc=$('#lost-arc')
+      arc.setAttribute('stroke-dasharray',Math.max(0,chance-after)+' 101')
+      arc.setAttribute('stroke-dashoffset',-after)
+      arc.style.visibility=chance>after?'visible':'hidden'
+      $('#preview-loss').dataset.value=row.dataset.after
+      card.classList.add('previewing')
+    }
+    row.onfocus=row.onpointerenter=preview
+    row.onblur=row.onpointerleave=clearPreview
+  }
+  for(const node of document.querySelectorAll('.midpoint'))node.dataset.value = gross%2 ? '' : usd(gross/2)
+  function mode(on,risk=false){
+    riskMode=risk
+    table.hidden=!risk
+    $('#downside').setAttribute('aria-pressed',risk)
+    clearPreview()
     oddsMode=on
     $('#survive').setAttribute('aria-pressed',on)
-    $('#histogram').setAttribute('aria-pressed',!on)
-    $('.hist').hidden=on
+    $('#histogram').setAttribute('aria-pressed',!on && !risk)
+    $('.hist').hidden=on||risk
     panel.hidden=!on
   }
   // Use the same discrete target samples as the draggable survival curve.
@@ -171,12 +195,13 @@ function drawOutcomes(gross,items,chance){
       track.scrollIntoView({block:'nearest'})
     }
   }
-  mode(oddsMode)
+  mode(oddsMode,riskMode)
   if(refocusOdds && oddsMode && (document.activeElement===document.body || document.activeElement===apply)){
     slider.focus({preventScroll:true})
   }
   refocusOdds=false
   $('#survive').onclick=()=>mode(true)
+  $('#downside').onclick=()=>mode(false,true)
   $('#histogram').onclick=()=>mode(false)
   const heights=items.map(bar=>Array.from(bar.children,b=>Number(b.dataset.height)))
   const ratio=Math.min(1,Number(last.target)/gross)
@@ -308,9 +333,10 @@ $('#revert').onclick=()=>$('#undo').click()
 $('#bring').onclick=()=>$('#import').click()
 $('#fresh').onclick=()=>{replace({target:last.target,until:'',sample:false,deals:[]});$('#editor').scrollIntoView({block:'start'})}
 form.addEventListener('click',e=>{
-  if(e.target.id!=='stress'||$('#answer').dataset.revision!==String(revision))return
+  const test=e.target.closest('#stress,.loss-test')
+  if(!test || $('#answer').hasAttribute('aria-busy') || $('#answer').dataset.revision!==String(revision))return
   const active=Array.from(rows.children).filter(row=>!row.classList.contains('muted'))
-  for(const index of e.target.dataset.members.split(',')){
+  for(const index of test.dataset.members.split(',')){
     const row=active[Number(index)]
     if(row){row.querySelector('[name=include]').value='no';row.querySelector('[type=checkbox]').checked=false}
   }
